@@ -12,7 +12,7 @@
       } catch (e) {}
     })();
   </script>
-  <title>Mike Morales — Product Design Engineer</title>
+  <title>Mike Morales — Product Designer</title>
   <link rel="icon" type="image/png" href="favicon.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -609,8 +609,8 @@
 
     .work-cards {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 44px 24px;
+      grid-template-columns: 1fr;
+      gap: 64px;
       margin-top: 4px;
     }
 
@@ -626,7 +626,7 @@
     .work-card__thumb {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3.4;
+      aspect-ratio: 16 / 9;
       border-radius: 14px;
       overflow: hidden;
       background: #EEEEEE;
@@ -693,7 +693,7 @@
 
     .work-card__frost {
       position: absolute;
-      inset: 2px;
+      inset: 0;
       z-index: 0;
       border-radius: 14px;
       background: rgba(241, 239, 235, 0.75);
@@ -713,9 +713,7 @@
     /* The two smaller cards sit in a squarer tile (4/3.4) than the
        featured card (16/9) — give their image a taller ratio so it
        doesn't leave large empty gaps above/below. */
-    .work-cards .work-card:not(:first-child) .work-card__cycle {
-      aspect-ratio: 4 / 3;
-    }
+
 
     .work-card__cycle img {
       position: absolute;
@@ -747,6 +745,57 @@
       border-radius: 999px;
       white-space: nowrap;
       max-width: 100%;
+    }
+
+    /* Card details: summary + key numbers for skimming */
+    .work-card__meta {
+      padding: 18px 2px 0;
+    }
+
+    .work-card__title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--color-title);
+      margin-bottom: 10px;
+    }
+
+    .work-card__company {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-meta);
+      margin-top: 2px;
+    }
+
+    .work-card__summary {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.55;
+      color: var(--color-body);
+      margin-bottom: 14px;
+      max-width: 62ch;
+    }
+
+    .work-card__stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 28px;
+    }
+
+    .work-card__stat dt {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-title);
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .work-card__stat dd {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-meta);
+      margin: 2px 0 0;
     }
 
     .work-card:hover .work-card__thumb {
@@ -959,7 +1008,7 @@
     <!-- HERO -->
     <section class="hero">
       <p class="hero__name">Mike Morales</p>
-      <p class="hero__role">Product Design Engineer · Enterprise systems specialist</p>
+      <p class="hero__role">Product Designer · Enterprise systems specialist</p>
     </section>
 
     <!-- ABOUT -->
@@ -985,10 +1034,14 @@
               <img src="images/4a.png" alt="Solution — final design">
               <img src="images/process-owner-hover.gif" alt="Hovering over a truncated Viewers list reveals the full names in a tooltip">
             </div>
-            <div class="work-card__pills">
-              <span class="work-card__pill">Process Owner · Record Presence</span>
-              <span class="work-card__pill">McKinsey &amp; Co</span>
-            </div>
+          </div>
+          <div class="work-card__meta">
+            <h3 class="work-card__title">Process Owner · Record Presence <span class="work-card__company">McKinsey &amp; Co</span></h3>
+            <p class="work-card__summary">Intake colleagues kept picking up the same requests. I put ownership right in the list view, and team leads reported double work nearly disappeared.</p>
+            <dl class="work-card__stats">
+              <div class="work-card__stat"><dt>130K</dt><dd>requests a month</dd></div>
+              <div class="work-card__stat"><dt>2,500</dt><dd>intake colleagues</dd></div>
+            </dl>
           </div>
         </a>
 
@@ -1002,10 +1055,14 @@
               <img src="images/so-initial.png" alt="Service offerings — approach exploration">
               <img src="images/compose-activity.png" alt="Impact — request processing improvement">
             </div>
-            <div class="work-card__pills">
-              <span class="work-card__pill">Optimizing GlobalWorkflow</span>
-              <span class="work-card__pill">McKinsey &amp; Co</span>
-            </div>
+          </div>
+          <div class="work-card__meta">
+            <h3 class="work-card__title">Optimizing GlobalWorkflow <span class="work-card__company">McKinsey &amp; Co</span></h3>
+            <p class="work-card__summary">Multi-service requests fit in one Jobsheet, and instructions stay pinned instead of buried.</p>
+            <dl class="work-card__stats">
+              <div class="work-card__stat"><dt>8:38 → 7:32</dt><dd>avg. processing time</dd></div>
+              <div class="work-card__stat"><dt>2,300+ hrs</dt><dd>saved per month</dd></div>
+            </dl>
           </div>
         </a>
 
@@ -1023,10 +1080,14 @@
               <img src="images/Video_Page.png" alt="Quadient University video section">
               <img src="images/giphy-13.gif" alt="Quadient University video section in action">
             </div>
-            <div class="work-card__pills">
-              <span class="work-card__pill">Quadient University Redesign</span>
-              <span class="work-card__pill">Quadient</span>
-            </div>
+          </div>
+          <div class="work-card__meta">
+            <h3 class="work-card__title">Quadient University Redesign <span class="work-card__company">Quadient</span></h3>
+            <p class="work-card__summary">Used a CMS migration to fix search, navigation and a split profile, and added a new resource marketplace.</p>
+            <dl class="work-card__stats">
+              <div class="work-card__stat"><dt>3</dt><dd>features shipped</dd></div>
+              <div class="work-card__stat"><dt>2 → 1</dt><dd>profile areas unified</dd></div>
+            </dl>
           </div>
         </a>
 
@@ -1097,7 +1158,7 @@
 
     <!-- INTRO -->
     <section class="about">
-      <p>I partner with product and engineering leaders to turn complex problems into clear, high-impact experiences. With 10+ years designing at scale, I bring both strategic clarity and craft precision that senior teams need to ship confidently</p>
+      <p>I've spent 10+ years designing enterprise software, mostly tools people spend their whole workday in. I prototype, build and ship in code, so the team is reacting to something real, not a static mockup.</p>
     </section>
 
     <!-- CTA / CONTACT -->
