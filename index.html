@@ -669,7 +669,7 @@
     }
 
     /* Optimizing GlobalWorkflow: Ember + Digital Sand only, positions flipped from card 1 */
-    .work-cards .work-card:nth-child(2) .work-card__thumb::before {
+    .work-card--gwf .work-card__thumb::before {
       background:
         radial-gradient(circle at 80% 78%, var(--ember) 0%, transparent 55%),
         radial-gradient(circle at 18% 18%, var(--digital-sand) 0%, transparent 60%);
@@ -677,13 +677,122 @@
     }
 
     /* Quadient University: Sage + Sunlight + Digital Sand, unique positions */
-    .work-cards .work-card:nth-child(3) .work-card__thumb::before {
+    .work-card--qu .work-card__thumb::before {
       background:
         radial-gradient(circle at 78% 32%, var(--sage) 0%, transparent 52%),
         radial-gradient(circle at 18% 78%, var(--sunlight) 0%, transparent 55%),
         radial-gradient(circle at 55% 8%, var(--digital-sand) 0%, transparent 55%);
       animation-delay: -4s;
     }
+
+    /* TerraDial: a live globe in place of the screenshot cycle */
+    .work-card--td .work-card__thumb {
+      padding: 0;
+      background: #02030a;
+    }
+
+    .work-card--td .work-card__thumb::before {
+      display: none;
+    }
+
+    .work-card__cycle.work-card__cycle--globe {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border-radius: 14px;
+      box-shadow: none;
+      background: #02030a;
+      container-type: inline-size;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .td-globe,
+    .td-scan {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .td-scan {
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+      pointer-events: none;
+    }
+
+    .td-top {
+      position: absolute;
+      top: 3.2cqw;
+      left: 3.2cqw;
+      right: 3.2cqw;
+      display: flex;
+      align-items: center;
+      gap: 1.4cqw;
+    }
+
+    .td-top b {
+      margin-right: auto;
+      color: #5ef2ff;
+      font-size: 3.4cqw;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 2cqw rgba(94, 242, 255, 0.35);
+    }
+
+    .td-top span {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.2cqw;
+      height: 5.6cqw;
+      padding: 0 2.4cqw;
+      border: 1px solid rgba(94, 242, 255, 0.2);
+      border-radius: 99px;
+      background: rgba(6, 12, 24, 0.86);
+      font-size: 2.3cqw;
+      letter-spacing: 0.06em;
+      color: #e8f6ff;
+    }
+
+    .td-top span i {
+      width: 1.4cqw;
+      height: 1.4cqw;
+      border-radius: 50%;
+      background: #5ef2ff;
+      box-shadow: 0 0 1.2cqw #5ef2ff;
+    }
+
+    .td-cross {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 12cqw;
+      height: 12cqw;
+      margin: -6cqw;
+      border: 1.5px solid #5ef2ff;
+      border-radius: 50%;
+      opacity: 0.85;
+    }
+
+    .td-cross i { position: absolute; background: #5ef2ff; }
+    .td-cross i:nth-child(1) { left: 50%; top: -3.4cqw; width: 1px; height: 2.8cqw; }
+    .td-cross i:nth-child(2) { left: 50%; bottom: -3.4cqw; width: 1px; height: 2.8cqw; }
+    .td-cross i:nth-child(3) { top: 50%; left: -3.4cqw; height: 1px; width: 2.8cqw; }
+    .td-cross i:nth-child(4) { top: 50%; right: -3.4cqw; height: 1px; width: 2.8cqw; }
+
+    .td-card {
+      position: absolute;
+      left: 50%;
+      bottom: 5cqw;
+      transform: translateX(-50%);
+      width: 62%;
+      background: rgba(6, 12, 24, 0.78);
+      border: 1px solid rgba(94, 242, 255, 0.2);
+      border-radius: 2.4cqw;
+      padding: 2cqw 2.8cqw;
+      line-height: 1.4;
+    }
+
+    .td-card__n { font-size: 3.1cqw; color: #8fa4b8; }
+    .td-card__p { font-size: 2.3cqw; color: #8fa4b8; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     @keyframes workGradientDrift {
       0% { transform: translate(-3%, -2%) scale(1) rotate(0deg); }
@@ -1012,9 +1121,31 @@
       <p class="section-label">Selected work</p>
       <div class="work-cards">
 
-        <!-- Card 1: Process Owner -->
-        <a class="work-card" href="process-owner.html">
+        <!-- Card 1: TerraDial -->
+        <a class="work-card work-card--td" href="terradial.html">
           <div class="work-card__thumb work-card__thumb--featured">
+            <div class="work-card__frost"></div>
+            <div class="work-card__cycle work-card__cycle--globe" role="img" aria-label="TerraDial: a 3D globe of radio stations, slowly turning">
+              <canvas class="td-globe" id="td-globe" aria-hidden="true"></canvas>
+              <span class="td-scan" aria-hidden="true"></span>
+              <div class="td-top" aria-hidden="true"><b>TerraDial</b><span><i></i>All</span><span>Random</span></div>
+              <div class="td-cross" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="td-card" aria-hidden="true"><div class="td-card__n">Searching the airwaves</div><div class="td-card__p" id="td-where">Over Europe · 30.0°N 15.5°E</div></div>
+            </div>
+          </div>
+          <div class="work-card__meta">
+            <h3 class="work-card__title">TerraDial · Personal project</h3>
+            <p class="work-card__summary">Turned a one-genre globe demo into a live radio people keep listening to, using tester feedback over one month.</p>
+            <ul class="work-card__stats">
+              <li>8 genres, up from 1</li>
+              <li>1 request on first load instead of 22</li>
+            </ul>
+          </div>
+        </a>
+
+        <!-- Card 2: Process Owner -->
+        <a class="work-card" href="process-owner.html">
+          <div class="work-card__thumb">
             <div class="work-card__frost"></div>
             <div class="work-card__cycle">
               <img class="is-active" src="images/Process Owner Cover.png" alt="Process Owner · Record Presence — cover">
@@ -1035,8 +1166,8 @@
           </div>
         </a>
 
-        <!-- Card 2: GlobalWorkflow -->
-        <a class="work-card" href="optimizing-globalworkflow.html">
+        <!-- Card 3: GlobalWorkflow -->
+        <a class="work-card work-card--gwf" href="optimizing-globalworkflow.html">
           <div class="work-card__thumb">
             <div class="work-card__frost"></div>
             <div class="work-card__cycle">
@@ -1056,8 +1187,8 @@
           </div>
         </a>
 
-        <!-- Card 3: Quadient University -->
-        <a class="work-card" href="quadient-university.html">
+        <!-- Card 4: Quadient University -->
+        <a class="work-card work-card--qu" href="quadient-university.html">
           <div class="work-card__thumb">
             <div class="work-card__frost"></div>
             <div class="work-card__cycle">
@@ -1276,12 +1407,98 @@
     updatePragueTime();
     setInterval(updatePragueTime, 30000);
 
+    // TerraDial card — the slowly turning globe from the case study's opening
+    (function () {
+      const canvas = document.getElementById('td-globe');
+      if (!canvas) return;
+      const where = document.getElementById('td-where');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const GEN = [
+        { c: '#b8ff5e', w: .2 }, { c: '#ff5edb', w: .16 }, { c: '#ff8a3d', w: .14 }, { c: '#ff5e6c', w: .07 },
+        { c: '#ffd166', w: .08 }, { c: '#b69cff', w: .08 }, { c: '#3dffb0', w: .12 }, { c: '#f4efe0', w: .15 }
+      ];
+      const CITIES = [[50,14,40],[48,2,30],[52,-1,26],[52,13,26],[41,12,18],[40,-4,16],[59,18,10],[55,37,12],[40,-74,22],[34,-118,16],[42,-88,10],[45,-75,10],[19,-99,12],[-23,-46,16],[-34,-58,10],[4,-74,8],[6,3,8],[-1,37,6],[-26,28,8],[30,31,6],[28,77,10],[35,139,14],[37,127,10],[1,104,6],[-33,151,10],[-37,175,5],[25,55,5],[13,100,6]];
+      let seed = 7;
+      const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const pick = () => { let r = rnd(); for (const g of GEN) { if (r < g.w) return g; r -= g.w; } return GEN[7]; };
+      const dots = [];
+      CITIES.forEach(([la, lo, n]) => {
+        for (let k = 0; k < n; k++) {
+          const g = pick();
+          dots.push({ la: la + (rnd() - .5) * 6 * Math.sqrt(rnd()), lo: lo + (rnd() - .5) * 8 * Math.sqrt(rnd()), c: g.c });
+        }
+      });
+      seed = 99;
+      for (let k = 0; k < 260; k++) {
+        const city = CITIES[k % CITIES.length], g = pick();
+        dots.push({ la: city[0] + (rnd() - .5) * 14, lo: city[1] + (rnd() - .5) * 18, c: g.c });
+      }
+      const RAD = Math.PI / 180;
+      let lon = 15.5, dpr = 1, last = 0, visible = false;
+
+      function fit() {
+        const r = canvas.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(r.width * dpr);
+        canvas.height = Math.round(r.height * dpr);
+      }
+
+      function draw() {
+        const x = canvas.getContext('2d'), W = canvas.width, H = canvas.height, d = dpr;
+        if (!W || !H) return;
+        const cx = W / 2, cy = H * .46, R = H * .4, la0 = 30 * RAD, lo0 = lon * RAD;
+        x.clearRect(0, 0, W, H);
+        for (let k = 0; k < 60; k++) {
+          x.fillStyle = 'rgba(200,220,255,' + (.15 + (k % 5) * .08) + ')';
+          x.fillRect((k * 97.3 % 100) / 100 * W, (k * 53.7 % 100) / 100 * H, d, d);
+        }
+        const at = x.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.25);
+        at.addColorStop(0, 'rgba(58,155,255,.45)'); at.addColorStop(1, 'rgba(58,155,255,0)');
+        x.fillStyle = at; x.beginPath(); x.arc(cx, cy, R * 1.25, 0, 7); x.fill();
+        const gr = x.createRadialGradient(cx - R * .35, cy - R * .35, R * .1, cx, cy, R);
+        gr.addColorStop(0, '#0f2442'); gr.addColorStop(1, '#03070f');
+        x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
+        const P = (la, lo) => {
+          const c = Math.sin(la0) * Math.sin(la) + Math.cos(la0) * Math.cos(la) * Math.cos(lo - lo0);
+          return [cx + R * Math.cos(la) * Math.sin(lo - lo0),
+                  cy - R * (Math.cos(la0) * Math.sin(la) - Math.sin(la0) * Math.cos(la) * Math.cos(lo - lo0)), c];
+        };
+        const line = (pts) => { x.beginPath(); let pen = false; for (const [la, lo] of pts) { const [X, Y, c] = P(la * RAD, lo * RAD); if (c < 0) { pen = false; continue; } pen ? x.lineTo(X, Y) : x.moveTo(X, Y); pen = true; } x.stroke(); };
+        x.strokeStyle = 'rgba(150,215,255,.1)'; x.lineWidth = d;
+        for (let lo = -180; lo < 180; lo += 30) { const pts = []; for (let la = -90; la <= 90; la += 5) pts.push([la, lo]); line(pts); }
+        for (let la = -60; la <= 60; la += 30) { const pts = []; for (let lo = -180; lo <= 180; lo += 5) pts.push([la, lo]); line(pts); }
+        for (const s of dots) {
+          const [X, Y, c] = P(s.la * RAD, s.lo * RAD);
+          if (c < .02) continue;
+          x.globalAlpha = .35 + .65 * c; x.fillStyle = s.c;
+          x.beginPath(); x.arc(X, Y, 1.5 * d, 0, 7); x.fill();
+        }
+        x.globalAlpha = 1;
+        const lng = ((lon + 540) % 360) - 180;
+        const region = lng > -20 && lng < 45 ? 'Europe' : lng >= 45 && lng < 150 ? 'Asia' : lng >= 150 ? 'the Pacific' : lng > -60 ? 'the Atlantic' : 'the Americas';
+        where.textContent = 'Over ' + region + ' · 30.0°N ' + Math.abs(lng).toFixed(1) + '°' + (lng >= 0 ? 'E' : 'W');
+      }
+
+      function tick(t) {
+        requestAnimationFrame(tick);
+        if (!visible || reduce.matches || t - last < 33) return;
+        const dt = last ? Math.min(100, t - last) : 33;
+        last = t;
+        lon -= dt * .004;
+        draw();
+      }
+
+      new ResizeObserver(() => { fit(); draw(); }).observe(canvas);
+      new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; last = 0; }).observe(canvas);
+      requestAnimationFrame(tick);
+    })();
+
     // Selected work — cycle through each case study's images
     (function () {
       const INTERVALS = [1800, 2300, 2750]; // distinct pace per card so they drift out of sync
       const STAGGER = 350;   // ms offset before each card's cycle starts
 
-      document.querySelectorAll('.work-card__cycle').forEach((cycle, cardIndex) => {
+      document.querySelectorAll('.work-card__cycle:not(.work-card__cycle--globe)').forEach((cycle, cardIndex) => {
         const imgs = cycle.querySelectorAll('img');
         if (imgs.length < 2) return;
         let current = 0;

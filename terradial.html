@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // This case study is always dark, whatever theme the rest of the site is set to
+    document.documentElement.setAttribute('data-theme', 'dark');
+  </script>
+  <title>TerraDial — Mike Morales</title>
+  <meta name="description" content="Case study: how TerraDial, a live radio player on a 3D globe, grew from a one-genre demo into a radio people keep listening to.">
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+/* VOICE  a product case study, confident and specific, told in the product's own voice
+   IDEA   an old receiver's glass tuning dial: each milestone is a station you tune to
+   PICTURE the dial band at true time scale, with a needle that clicks onto milestones
+   COLOUR TerraDial's night: #02030a ground, cyan #5ef2ff, its eight genre colours as accents
+   TYPE   Geist for reading, Geist Mono for the dial, readouts and labels
+   LAYOUT laptop: title + figures, then the full-width dial and readout; sections are text beside a live demo. Phone: stacked */
+:root{color-scheme:dark;--bg:#02030a;--panel:#070d1a;--panel2:#0a1324;--ink:#e8f6ff;--soft:#c6d4e1;--muted:#8fa4b8;--cyan:#5ef2ff;--line:rgba(94,242,255,.2);--line2:rgba(255,255,255,.08);--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px)}
+.mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em;font-weight:600;text-wrap:balance}
+p{margin:0}
+a{color:var(--cyan);text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:1.5px solid var(--cyan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+  <style>
+    /* ── SITE CHROME (shared with the other case studies) ── */
+    :root {
+      --digital-sand: #E9DDC3;
+      --starlight: #F0D3A0;
+      --sunlight: #FFD375;
+      --ember: #F08669;
+      --silverlight: #F1EFEB;
+      --sage: #BCF0A0;
+      --charcoal: #1F1F1F;
+      --black-hole: #1B1918;
+      --stone: #706D6C;
+      --gravel: #6B6B68;
+
+      /* semantic theme tokens (dark, default) */
+      --color-bg: var(--black-hole);
+      --color-text: var(--silverlight);
+      --color-body: #858482;
+      --color-link: var(--digital-sand);
+      --color-label: #858482;
+      --color-border: rgba(255, 255, 255, 0.06);
+      --color-icon-muted: rgba(255, 255, 255, 0.3);
+      --link-weight: 600;
+      --color-meta: var(--stone);
+      --color-label-strong: rgba(255, 255, 255, 0.88);
+      --color-title: rgba(255, 255, 255, 0.92);
+      --color-faint: rgba(255, 255, 255, 0.35);
+      --color-ghost: rgba(255, 255, 255, 0.14);
+      --color-card-bg: #21201e;
+      --color-card-bg-alt: #2a241c;
+      --color-highlight: var(--sage);
+      --color-nav-bg: rgba(27, 25, 24, 0.75);
+    }
+
+    /* Automatic light mode based on system setting, unless overridden below */
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --color-bg: var(--silverlight);
+        --color-text: var(--charcoal);
+        --color-body: #858482;
+        --color-link: var(--black-hole);
+        --color-label: var(--stone);
+        --color-border: rgba(0, 0, 0, 0.08);
+        --color-icon-muted: rgba(0, 0, 0, 0.3);
+        --link-weight: 700;
+        --color-meta: #858482;
+        --color-label-strong: rgba(31, 31, 31, 0.85);
+        --color-title: rgba(31, 31, 31, 0.92);
+        --color-faint: rgba(31, 31, 31, 0.35);
+        --color-ghost: rgba(31, 31, 31, 0.12);
+        --color-card-bg: #EAE5D9;
+        --color-card-bg-alt: #F1ECDF;
+        --color-highlight: #4F7A34;
+        --color-nav-bg: rgba(241, 239, 235, 0.75);
+      }
+    }
+
+    /* Manual toggle overrides (set via JS + localStorage) */
+    :root[data-theme="light"] {
+      --color-bg: var(--silverlight);
+      --color-text: var(--charcoal);
+      --color-body: #858482;
+      --color-link: var(--black-hole);
+      --color-label: var(--stone);
+      --color-border: rgba(0, 0, 0, 0.08);
+      --color-icon-muted: rgba(0, 0, 0, 0.3);
+      --link-weight: 700;
+      --color-meta: #858482;
+      --color-label-strong: rgba(31, 31, 31, 0.85);
+      --color-title: rgba(31, 31, 31, 0.92);
+      --color-faint: rgba(31, 31, 31, 0.35);
+      --color-ghost: rgba(31, 31, 31, 0.12);
+      --color-card-bg: #EAE5D9;
+      --color-card-bg-alt: #F1ECDF;
+      --color-highlight: #4F7A34;
+      --color-nav-bg: rgba(241, 239, 235, 0.75);
+    }
+
+    :root[data-theme="dark"] {
+      --color-bg: var(--black-hole);
+      --color-text: var(--silverlight);
+      --color-body: #858482;
+      --color-link: var(--digital-sand);
+      --color-label: #858482;
+      --color-border: rgba(255, 255, 255, 0.06);
+      --color-icon-muted: rgba(255, 255, 255, 0.3);
+      --link-weight: 600;
+      --color-meta: var(--stone);
+      --color-label-strong: rgba(255, 255, 255, 0.88);
+      --color-title: rgba(255, 255, 255, 0.92);
+      --color-faint: rgba(255, 255, 255, 0.35);
+      --color-ghost: rgba(255, 255, 255, 0.14);
+      --color-card-bg: #21201e;
+      --color-card-bg-alt: #2a241c;
+      --color-highlight: var(--sage);
+      --color-nav-bg: rgba(27, 25, 24, 0.75);
+    }
+
+
+    body { padding-top: 72px; }
+    nav, .site-end { font-family: 'Inter', sans-serif; line-height: 1.6; }
+    nav ul { margin: 0; padding: 0; }
+    nav a, .site-end a { text-decoration: none; }
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 26px 64px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--color-nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transform: translateY(0);
+      transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  background-color 0.3s ease;
+    }
+
+    nav.nav--hidden {
+      transform: translateY(-110%);
+    }
+
+    .logo {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-link);
+      letter-spacing: 0.01em;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: var(--link-weight);
+      color: var(--color-link);
+      text-decoration: none;
+      background-image: linear-gradient(var(--ember), var(--ember));
+      background-position: 0 52%;
+      background-repeat: no-repeat;
+      background-size: 0% 1.5px;
+      transition: color 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  background-size 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .nav-links a:hover {
+      color: var(--ember);
+      background-size: 100% 1.5px;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      position: relative;
+      top: 1px;
+      color: var(--color-link);
+      transition: color 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .theme-toggle:hover {
+      color: var(--ember);
+    }
+
+    .theme-toggle__icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .theme-toggle__icon--sun {
+      display: none;
+    }
+
+    :root[data-theme="light"] .theme-toggle__icon--sun {
+      display: block;
+    }
+
+    :root[data-theme="light"] .theme-toggle__icon--moon {
+      display: none;
+    }
+
+    @media (max-width: 680px) {
+      nav {
+        padding: 22px 24px;
+        flex-wrap: nowrap;
+      }
+
+      .logo,
+      .nav-links a {
+        white-space: nowrap;
+      }
+
+      .nav-links {
+        flex: 0 1 auto;
+        gap: 16px;
+        justify-content: flex-end;
+      }
+    }
+
+    @media (max-width: 400px) {
+      nav {
+        padding: 16px;
+        flex-wrap: wrap;
+        row-gap: 10px;
+      }
+
+      .nav-links {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .logo,
+      .nav-links a {
+        font-size: 13px;
+      }
+    }
+
+    
+    /* ── CASE STUDY CONTAINER ── */
+    .cs-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 64px;
+    }
+
+    @media (max-width: 680px) {
+      .cs-container {
+        padding: 0 24px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .cs-container {
+        padding: 0 20px;
+      }
+    }
+
+    
+    /* The site's own footer, kept dark like the rest of this page */
+    .site-end { position: relative; z-index: 51; background: var(--color-bg); color: var(--color-text); transition: background-color 0.3s ease; }
+    .cs-footer a { text-underline-offset: 0; }
+    /* ── CASE FOOTER ── */
+    .cs-footer {
+      border-top: 1px solid var(--color-border);
+      padding: 32px 0 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cs-footer a {
+      font-size: 13px;
+      color: var(--color-faint);
+      text-decoration: none;
+      background-image: linear-gradient(var(--ember), var(--ember));
+      background-position: 0 52%;
+      background-repeat: no-repeat;
+      background-size: 0% 1.5px;
+      transition: color 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  background-size 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .cs-footer a:hover {
+      color: var(--ember);
+      background-size: 100% 1.5px;
+    }
+
+    .cs-footer .next-cs {
+      color: var(--color-link);
+    }
+
+    .cs-footer .next-cs:hover {
+      color: var(--ember);
+    }
+
+    /* ── FOOTER ── */
+    .site-footer {
+      display: flex;
+      justify-content: center;
+      padding: 0 0 40px;
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--color-meta);
+    }
+
+    .footer-meta__location {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .footer-meta__location svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+  
+
+    /* ── JUMP MENU ── */
+    .jump { position: sticky; top: var(--nav-h); z-index: 40; background: rgba(2, 3, 10, .9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-block: 1px solid var(--line2); transition: top .45s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+    .jump ul { list-style: none; margin: 0 auto; display: flex; gap: 2px; height: 44px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+    .jump ul::-webkit-scrollbar { display: none; }
+    .jump li { flex: none; }
+    .jump a { display: block; flex: none; padding: 6px 10px; border-radius: 8px; font: 12.5px "Geist Mono", ui-monospace, monospace; color: var(--muted); text-decoration: none; white-space: nowrap; transition: color .2s, background-color .2s; }
+    .jump a:hover { color: var(--ink); background: rgba(255, 255, 255, .05); }
+    .jump a[aria-current="true"] { color: var(--cyan); background: rgba(94, 242, 255, .08); }
+    :root { --nav-h: 74px; }
+    body:has(nav.nav--hidden) { --nav-h: 0px; }
+    @media (max-width: 680px) { :root { --nav-h: 66px; } .jump ul { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); } }
+    .cs-eyebrow span { white-space: nowrap; }
+    .cs-eyebrow { margin-top: 24px; font: 500 12px "Geist Mono", ui-monospace, monospace; color: var(--muted); letter-spacing: .02em; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">mikemorales</a>
+    <ul class="nav-links">
+      <li><a href="index.html#work">work</a></li>
+      <!-- <li><a href="index.html#play">play</a></li> -->
+      <li><a href="mmorales_resume_2026.pdf" target="_blank" rel="noopener noreferrer">resume</a></li>
+      <li><a href="index.html#contact">connect</a></li>
+    </ul>
+  </nav>
+
+
+<style>
+.hero{padding-block:clamp(32px,5vw,64px) clamp(40px,5vw,64px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.lede{margin-top:18px;font-size:18px;color:var(--soft);max-width:60ch}
+.win{width:100%;max-width:470px;justify-self:end;border-radius:12px;overflow:hidden;border:1px solid rgba(94,242,255,.22);background:#0b111c;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(58,155,255,.12)}
+.chrome{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;background:#111a28;border-bottom:1px solid rgba(255,255,255,.06)}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#2a3648}
+.chrome span{flex:1;margin:0 8px;height:18px;border-radius:6px;background:#070d18;font:11px "Geist Mono",monospace;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.scr{position:relative;aspect-ratio:16/10.4;background:#02030a;container-type:inline-size;overflow:hidden}
+.scr>canvas{position:absolute;inset:0;width:100%;height:100%}
+.scr .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);pointer-events:none}
+.wtop{position:absolute;top:3.2cqw;left:3.2cqw;right:3.2cqw;display:flex;align-items:center;gap:1.4cqw}
+.wtop b{margin-right:auto;color:var(--cyan);font-size:3.4cqw;letter-spacing:-.02em;text-shadow:0 0 2cqw rgba(94,242,255,.35)}
+.wtop span{display:inline-flex;align-items:center;gap:1.2cqw;height:5.6cqw;padding:0 2.4cqw;border:1px solid var(--line);border-radius:99px;background:rgba(6,12,24,.86);font:2.3cqw "Geist Mono",monospace;letter-spacing:.06em;color:var(--ink)}
+.wtop span i{width:1.4cqw;height:1.4cqw;border-radius:50%;background:var(--cyan);box-shadow:0 0 1.2cqw var(--cyan)}
+.wx{position:absolute;left:50%;top:46%;width:12cqw;height:12cqw;margin:-6cqw;border:1.5px solid var(--cyan);border-radius:50%;opacity:.85}
+.wx i{position:absolute;background:var(--cyan)}
+.wx i:nth-child(1){left:50%;top:-3.4cqw;width:1px;height:2.8cqw}.wx i:nth-child(2){left:50%;bottom:-3.4cqw;width:1px;height:2.8cqw}
+.wx i:nth-child(3){top:50%;left:-3.4cqw;height:1px;width:2.8cqw}.wx i:nth-child(4){top:50%;right:-3.4cqw;height:1px;width:2.8cqw}
+.wcard{position:absolute;left:50%;bottom:7cqw;transform:translateX(-50%);width:62%;background:rgba(6,12,24,.78);border:1px solid var(--line);border-radius:2.4cqw;padding:2cqw 2.8cqw;backdrop-filter:blur(4px)}
+.wcard .n{font-size:3.1cqw;color:var(--muted)}
+.wcard .p{font-size:2.3cqw;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wcard .s{display:flex;justify-content:flex-end;align-items:center;gap:1.6cqw;margin-top:1.4cqw;font:1.9cqw "Geist Mono",monospace;letter-spacing:.2em;color:var(--muted)}
+.wcard .s em{display:flex;gap:.8cqw}
+.wcard .s em i{width:3.4cqw;height:1cqw;border-radius:1px;background:rgba(255,255,255,.1)}
+.wfoot{position:absolute;left:19%;right:19%;bottom:1.6cqw;display:flex;justify-content:space-between;font-size:2cqw;color:var(--muted)}
+.wfoot b{font-weight:400;color:var(--cyan)}
+.wfoot b::first-letter{color:#ff5e6c}
+.wcap{margin-top:10px;font-size:13px;color:var(--muted);text-align:right}
+@media(max-width:760px){.win{justify-self:stretch;max-width:none}.wcap{text-align:left}}
+@media(max-width:760px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="hero wrap" id="top">
+  <div class="hero-grid">
+    <div>
+      <h1>TerraDial: turning a globe demo into a radio you can enjoy</h1>
+      <p class="lede">TerraDial began as Globe Radio, a 3D globe that played electronic stations near a crosshair. Over one month I used tester feedback to turn it into a radio people keep listening to: I opened it up to every genre and made tuning feel effortless.</p>
+      <div class="cs-eyebrow">Personal project · terradial.net · <span>Nov – Dec 2026</span></div>
+    </div>
+    <div>
+      <div class="win" aria-label="TerraDial in a desktop browser, globe slowly turning">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>terradial.net</span></div>
+        <div class="scr">
+          <canvas id="heroGlobe" aria-hidden="true"></canvas><span class="scan"></span>
+          <div class="wtop"><b>TerraDial</b><span><i></i>All</span><span>Random</span></div>
+          <div class="wx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="wcard"><div class="n">Searching the airwaves</div><div class="p" id="heroWhere">Over Czechia · 49.8°N 15.5°E</div><div class="s">SIGNAL<em><i></i><i></i><i></i><i></i><i></i></em></div></div>
+          <div class="wfoot"><b>♥ Support TerraDial</b><span>Crafted by mikemorales</span></div>
+        </div>
+      </div>
+      <p class="wcap">The standard view: every genre on, globe idling. Dots are illustrative.</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tuner{padding-block:clamp(20px,2.5vw,32px) clamp(36px,5vw,64px)}
+.radio{background:linear-gradient(#0b1426,#060b17);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,28px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.radio-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.radio-head h2{font-size:20px}
+.radio-head p{font-size:13px;color:var(--muted)}
+.dial{position:relative;height:118px;border-radius:12px;background:linear-gradient(180deg,#0e1a2f,#081020);border:1px solid var(--line2);cursor:ew-resize;touch-action:none;user-select:none;overflow:hidden}
+.dial::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 40%);pointer-events:none}
+.scale{position:absolute;left:24px;right:24px;top:0;bottom:0}
+.tick{position:absolute;bottom:30px;width:1px;height:10px;background:rgba(198,212,225,.35)}
+.tick.wk{height:18px;background:rgba(198,212,225,.7)}
+.tlab{position:absolute;bottom:8px;transform:translateX(-50%);font:12px "Geist Mono",monospace;color:var(--muted);white-space:nowrap}
+.pip{position:absolute;top:26px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);transition:transform .2s var(--ease)}
+.pip.on{transform:scale(1.5)}
+.rail{position:absolute;left:0;right:0;top:31px;height:2px;background:rgba(94,242,255,.12)}
+.needle{position:absolute;top:8px;bottom:22px;width:2px;margin-left:-1px;background:#ff5e6c;box-shadow:0 0 12px #ff5e6c;pointer-events:none}
+.needle::before{content:'';position:absolute;top:-2px;left:-5px;width:12px;height:8px;border-radius:3px;background:#ff5e6c}
+.read{position:relative;margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:start;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:18px 20px;overflow:hidden}
+.read canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;image-rendering:pixelated}
+.read .when{font:500 13px "Geist Mono",monospace;color:var(--muted)}
+.read h3{font-size:clamp(22px,2.6vw,28px);margin:6px 0 8px;color:var(--c,var(--cyan))}
+.read p{color:var(--soft);max-width:70ch}
+.read .side{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.meter{display:flex;gap:4px;align-items:center}
+.meter i{width:16px;height:6px;border-radius:2px;background:rgba(255,255,255,.1)}
+.meter i.on{background:var(--c,var(--cyan));box-shadow:0 0 8px var(--c,var(--cyan))}
+.meter small{font:12px "Geist Mono",monospace;color:var(--muted);margin-right:6px}
+.btns{display:flex;gap:8px}
+.pill{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(6,12,24,.9);font-size:13px}
+.pill:hover{border-color:var(--cyan)}
+.step{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;font-size:14px;color:var(--soft);transition:color .2s,background-color .2s}.step:hover:not(:disabled){color:var(--ink);background:rgba(255,255,255,.05)}.step:disabled{opacity:.35;cursor:default}.step svg,.read a.go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.btns:has(.step){gap:4px;margin-right:-10px}.read a.go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--c,var(--cyan));color:#02030a;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 0 18px color-mix(in srgb,var(--c,var(--cyan)) 35%,transparent);transition:transform .16s var(--ease),box-shadow .2s,filter .2s}.read a.go:hover{filter:brightness(1.08);box-shadow:0 0 26px color-mix(in srgb,var(--c,var(--cyan)) 55%,transparent)}.read a.go:active{transform:scale(.97)}
+@media(max-width:640px){.read{grid-template-columns:minmax(0,1fr)}.read .side{align-items:center;flex-direction:row;flex-wrap:wrap}.btns:has(.step){margin:0 0 0 -10px}}
+</style>
+<div class="jump" role="navigation" aria-label="Case study sections"><ul class="wrap"><li><a href="#genres">Genres</a></li><li><a href="#detent">Tuning</a></li><li><a href="#buffer">Sound</a></li><li><a href="#heat">Performance</a></li><li><a href="#loading">Loading</a></li><li><a href="#firstrun">First run</a></li><li><a href="#card">Station card</a></li><li><a href="#found">Reach</a></li><li><a href="#lessons">Lessons</a></li></ul></div>
+
+<section class="tuner wrap" aria-labelledby="dialTitle">
+  <div class="radio">
+    <div class="radio-head">
+      <h2 id="dialTitle">Tune through the month</h2>
+      <p>Drag the needle or use the arrow keys. It clicks onto the nearest milestone, the same way TerraDial now clicks onto stations.</p>
+    </div>
+    <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Timeline of changes" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10">
+      <div class="scale" id="scale"><div class="rail"></div><div class="needle" id="needle"></div></div>
+    </div>
+    <div class="read" id="read" aria-live="polite">
+      <canvas id="readNoise" width="160" height="60" aria-hidden="true"></canvas>
+      <div><div class="when" id="rWhen"></div><h3 id="rTitle"></h3><p id="rText"></p></div>
+      <div class="side">
+        <div class="meter" aria-hidden="true"><small>Signal</small><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="btns"><button class="step" id="prev"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Earlier</button><button class="step" id="next">Later<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
+        <a class="go" id="rGo" href="#genres">See the change<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sec{border-top:1px solid var(--line2);padding-block:clamp(40px,6vw,80px)}
+.sec-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tag{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);background:color-mix(in srgb,var(--c) 8%,#060c18);font:500 12.5px "Geist Mono",monospace;color:var(--soft);white-space:nowrap}
+.tag+.tag{border-color:var(--line2);background:var(--panel);color:var(--muted)}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.sec h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 14px}
+.sec .txt p{color:var(--soft)}
+.sec .txt p+p{margin-top:12px}
+.ba{margin-top:20px;display:grid;gap:10px}
+.ba div{border-left:2px solid var(--c,var(--line));padding:2px 0 2px 14px;font-size:15px;color:var(--soft)}
+.ba b{display:block;font:600 13px "Geist Mono",monospace;color:var(--ink);margin-bottom:2px}
+.quote{margin-top:18px;font-size:15px;color:var(--ink);border:1px solid var(--line2);background:var(--panel);border-radius:10px;padding:12px 14px}
+.quote small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;position:sticky;top:calc(var(--nav-h) + 60px);transition:top .45s cubic-bezier(0.25, 0.46, 0.45, 0.94)}
+.demo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.demo-head span{font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:#040814;border:1px solid var(--line2)}
+.seg button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:transparent;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--cyan);color:#02030a;font-weight:600}
+.note{margin-top:10px;font-size:13px;color:var(--muted)}
+.stage{position:relative;border-radius:12px;background:#040814;border:1px solid var(--line2);overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(94,242,255,.18);background:#06101e;font-size:12.5px;color:var(--soft)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.chip[aria-pressed=true]{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 16%,#060c18)}
+.chip:disabled{opacity:.35;cursor:default}
+@media(max-width:860px){.sec-grid{grid-template-columns:minmax(0,1fr)}.demo{position:static}}
+</style>
+
+<section class="sec wrap" id="genres" style="--c:#b8ff5e">
+  <div class="sec-grid">
+    <div class="txt">
+      <h2>From one genre to eight</h2>
+      <div class="tags"><span class="tag"><i></i>Listening</span><span class="tag">9 Nov, refined 4–8 Dec</span></div>
+      <p>Globe Radio only showed electronic stations, and had a hard-coded "Fly to Berlin" button. In my first rework I opened it up to every kind of radio, gave each genre its own colour on the globe, and added a mute button.</p>
+      <p>Later I changed the menu from one genre at a time to any mix, with Favourites as a pick of its own. On phones I turned it into a bottom sheet of chips, and the browser remembers your picks for next time.</p>
+      <div class="ba">
+        <div style="--c:#5a6a7a"><b>Before</b>Electronic only, every dot the same pink, one fixed shortcut to Berlin.</div>
+        <div><b>After</b>Pop & Hits, Electronic, Rock, Hip-Hop & R&B, Jazz & Soul, Classical, World & Folk, News & Talk. Combine any of them.</div>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="demo-head"><span>The globe, flattened</span><div class="seg" data-for="genres" role="group" aria-label="Compare"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button></div></div>
+      <div class="stage" style="height:300px"><canvas id="mapC" style="position:absolute;inset:0;width:100%;height:100%" aria-label="Station dots on a flat world map"></canvas></div>
+      <div class="chips" id="gChips"></div>
+      <p class="note" id="gNote">Illustrative dot layout, not real station positions.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="detent" style="--c:#5ef2ff">
+  <div class="sec-grid">
+    <div class="txt">
+      <h2>A dial that clicks into place</h2>
+      <div class="tags"><span class="tag"><i></i>Tuning</span><span class="tag">10 Nov, refined in December</span></div>
+      <p>Testers reported two problems, and I traced both to one cause. The dial never snapped onto a station: in dense regions the first station to cross the capture ring got tuned, and you usually stopped about 2° off it. At that distance the static stayed on screen and the hiss stayed audible.</p>
+      <p>I made the dial snap: when the globe comes to rest, it tunes the nearest station and glides it under the crosshair, so the signal reads full and the static clears. I also made sure a brush of the screen under 12px no longer changes the station: the dial settles back onto the one you were on. For the second complaint I added faint country borders and a readout like "Over Czechia · 49.8°N 15.5°E".</p>
+      <div class="quote">"When I search through Europe the screen is always grainy even when I am tuned to one of the stations."<small>Tester feedback, with a second tester finding it "a bit hard to orientate"</small></div>
+    </div>
+    <div class="demo">
+      <div class="demo-head"><span>Drag across a crowded stretch of dial</span><div class="seg" data-for="detent" role="group" aria-label="Compare"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button></div></div>
+      <div class="stage" id="dStrip" style="height:170px;cursor:ew-resize;touch-action:none" tabindex="0" role="slider" aria-label="Tuning strip" aria-valuemin="88" aria-valuemax="108">
+        <canvas id="dC" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+        <canvas id="dNoise" width="160" height="50" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none"></canvas>
+      </div>
+      <div class="read" style="margin-top:12px;padding:14px 16px">
+        <div><div class="when" id="dFreq">98.6 MHz</div><p id="dMsg" style="margin-top:4px"></p></div>
+        <div class="side"><div class="meter" id="dMeter" aria-hidden="true"><small>Signal</small><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <p class="note">Let go between two dots. Before, you stay where you let go; after, the dial clicks onto the nearest one.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.scope{height:230px;display:grid;place-items:center}
+.cross{position:relative;width:76px;height:76px;border:1.5px solid var(--cyan);border-radius:50%}
+.cross i{position:absolute;background:var(--cyan)}
+.cross i:nth-child(1){left:50%;top:-18px;width:1px;height:14px}.cross i:nth-child(2){left:50%;bottom:-18px;width:1px;height:14px}
+.cross i:nth-child(3){top:50%;left:-18px;height:1px;width:14px}.cross i:nth-child(4){top:50%;right:-18px;height:1px;width:14px}
+.ring{position:absolute;inset:-2px;border-radius:50%;border:1.5px solid var(--cyan);opacity:0}
+.ring.go{animation:ping 1.3s var(--ease)}
+@keyframes ping{from{opacity:.75;transform:scale(1)}to{opacity:0;transform:scale(2.3)}}
+.status{position:absolute;left:14px;bottom:12px;font:12px "Geist Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.status.live{color:var(--cyan);letter-spacing:.06em;text-transform:none;font-weight:600}
+.play{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.play .pill.primary{background:var(--cyan);color:#02030a;border-color:var(--cyan);font-weight:600}
+</style>
+<section class="sec wrap" id="buffer" style="--c:#ff5edb">
+  <div class="sec-grid">
+    <div class="txt">
+      <h2>Sonar instead of static while a station connects</h2>
+      <div class="tags"><span class="tag"><i></i>Sound</span><span class="tag">12 Nov</span></div>
+      <p>Static is a good signal for "you're between stations", so I kept it for tuning. But once you had chosen a station, the same harsh hiss played while the stream buffered, and it sounded like something was broken.</p>
+      <p>I auditioned six synthesized options to find the right one, and chose a soft two-note ping: C6 over a quieter C5, every 1.6 seconds, with a darkening echo. I paired it with a matching ring from the crosshair on each ping. Drag off the station and the static comes back.</p>
+      <div class="ba">
+        <div style="--c:#5a6a7a"><b>Before</b>Full static from "Tuning" until the first audio arrived.</div>
+        <div><b>After</b>Static thins out, the sonar pings, then the station fades in "On Air".</div>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="demo-head"><span>Press play to hear a station connecting</span><div class="seg" data-for="buffer" role="group" aria-label="Compare"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button></div></div>
+      <div class="stage scope">
+        <canvas id="bNoise" width="160" height="80" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none"></canvas>
+        <div class="cross"><span class="ring" id="bRing"></span><i></i><i></i><i></i><i></i></div>
+        <div class="status" id="bStatus">Ready</div>
+      </div>
+      <div class="play"><button class="pill primary" id="bPlay">Play 5 seconds</button><button class="pill" id="bStop">Stop</button></div>
+      <p class="note">Sound is synthesized in your browser with the same settings the app uses. Check your volume first.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.frames{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:center;padding:14px}
+.frames canvas{width:100%;aspect-ratio:1;max-width:190px;justify-self:center;cursor:grab;touch-action:none}
+.count b{display:block;font:600 clamp(30px,4vw,40px)/1 "Geist Mono",monospace;color:#ffd166;font-variant-numeric:tabular-nums}
+.count span{font-size:13px;color:var(--muted)}
+.strip{display:flex;align-items:flex-end;gap:2px;height:64px;margin-top:14px;border-bottom:1px solid var(--line2)}
+.strip i{flex:1;background:#ffd166;opacity:.85;border-radius:1px 1px 0 0;min-height:1px}
+.px{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.px div{background:#040814;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.px b{display:block;font:600 20px "Geist Mono",monospace;color:var(--ink)}
+@media(max-width:460px){.frames{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec wrap" id="heat" style="--c:#ffd166">
+  <div class="sec-grid">
+    <div class="txt">
+      <h2>A globe that sleeps when nothing moves</h2>
+      <div class="tags"><span class="tag"><i></i>Performance</span><span class="tag">9 Nov</span></div>
+      <p>Phones and laptops ran hot while TerraDial was open. The 3D scene was redrawn 60 to 120 times a second forever, even with the globe sitting perfectly still.</p>
+      <p>I changed it to render only while you drag, while it glides to a stop and while a flight or fade runs, then pause and leave the last frame on screen. I also dropped rendering to 1.5× device pixels instead of 2×, asked dual-GPU laptops for the low-power GPU, removed per-frame hit-testing the app never used, swapped backdrop blurs behind buttons for solid fills, and capped the tuning logic at about 60 fps on 120 Hz screens.</p>
+    </div>
+    <div class="demo">
+      <div class="demo-head"><span>Leave it alone, then give it a spin</span><div class="seg" data-for="heat" role="group" aria-label="Compare"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button></div></div>
+      <div class="stage frames">
+        <canvas id="hGlobe" aria-label="Drag to spin the globe"></canvas>
+        <div class="count"><b id="hCount">0</b><span>frames drawn in the last 10 seconds</span>
+          <div class="strip" id="hStrip" aria-hidden="true"></div></div>
+      </div>
+      <div class="px">
+        <div><b>2× → 1.5×</b>pixel ratio on high-density screens</div>
+        <div><b>44% fewer</b>pixels drawn per frame (1.5² ÷ 2²)</div>
+      </div>
+      <p class="note">This demo counts its own frames in your browser. The globe is a stand-in for the real 3D one.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.flow{padding:16px;display:grid;gap:14px}
+.lane{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+.reqs{display:flex;flex-wrap:wrap;gap:4px;min-height:22px;align-items:center}
+.reqs i{width:18px;height:18px;border-radius:4px;background:var(--rc,#ff8a3d);opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s var(--ease)}
+.reqs i.in{opacity:1;transform:none}
+.reqs em{font-style:normal;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line2);border-top:1px solid var(--line2)}
+.stats div{background:#040814;padding:12px 14px;font-size:13px;color:var(--muted)}
+.stats b{display:block;font:600 18px "Geist Mono",monospace;color:var(--ink);white-space:nowrap}
+.seg.three button{padding:0 12px}
+@media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<section class="sec wrap" id="loading" style="--c:#ff8a3d">
+  <div class="sec-grid">
+    <div class="txt">
+      <h2>One small station list instead of 22 big queries</h2>
+      <div class="tags"><span class="tag"><i></i>Infrastructure</span><span class="tag">24 Nov</span></div>
+      <p>Every visitor's browser used to ask Radio Browser for the station list itself: one big query plus one per genre tag, downloading several MB of JSON with no time limit, on every visit.</p>
+      <p>I extended the Cloudflare Worker that already read song titles so it also builds one compact list every 6 hours, stores it in KV and serves it to everyone. I had the browser keep a trimmed copy, so a return visit is ready almost at once. If the Worker can't be reached, the page still falls back to Radio Browser, which I gave time limits and a fastest-mirror-first order.</p>
+      <div class="ba">
+        <div style="--c:#5a6a7a"><b>Before</b>22 requests from the browser, several MB, every visit.</div>
+        <div><b>After</b>1 request, about 220 KB in a 3,000-station test. Return visits: none.</div>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="demo-head"><span>What the browser fetches before "Tune in"</span><div class="seg three" data-for="loading" role="group" aria-label="Compare"><button data-m="before" aria-pressed="false">Before</button><button data-m="first" aria-pressed="true">First visit</button><button data-m="return" aria-pressed="false">Return</button></div></div>
+      <div class="stage">
+        <div class="flow">
+          <div class="lane"><span>Radio Browser</span><div class="reqs" id="lRB"></div></div>
+          <div class="lane"><span>TerraDial Worker</span><div class="reqs" id="lW"></div></div>
+          <div class="lane"><span>Saved copy</span><div class="reqs" id="lS"></div></div>
+        </div>
+        <div class="stats"><div><b id="lReq">1</b>requests</div><div><b id="lSize">~220 KB</b>downloaded</div><div><b id="lTime">~0.5 s</b>to ready</div></div>
+      </div>
+      <p class="note" id="lNote">Times were measured against simulated servers during development, not live traffic.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.phones{display:flex;justify-content:center;padding:18px 10px}
+.phone{width:min(300px,100%);aspect-ratio:9/17.5;border-radius:34px;border:6px solid #1a2436;background:radial-gradient(ellipse at 50% 30%,#0b1730,#02030a 70%);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:28px 16px 16px;text-align:center}
+.phone .lg{width:46px;height:46px;margin:6px auto 6px;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(94,242,255,.5))}
+.phone h4{margin:0;font-size:24px;color:var(--cyan);letter-spacing:-.03em;font-weight:600}
+.phone .tl{font-size:12px;color:var(--soft);margin:3px 0 14px}
+.phone .ph3{font-size:13px;font-weight:600;text-align:left}
+.phone .help{font-size:11px;color:#9fb2c4;text-align:left;margin-top:3px;line-height:1.4}
+.pchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.pchips .chip{min-height:34px;border-radius:9px;font-size:11px;padding:0 8px;gap:6px}
+.pchips .chip.fav{grid-column:1/-1}
+.clr{font-size:11px;color:#9fb2c4;text-decoration:underline;margin:8px auto 0;background:none;border:0;min-height:24px}
+.clr.off{visibility:hidden}
+.cta{margin-top:auto;min-height:44px;border-radius:999px;border:1px solid var(--cyan);background:var(--cyan);color:#02030a;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.cta.wait{background:rgba(6,12,24,.9);color:var(--muted);border-color:var(--line)}
+.cta canvas{width:20px;height:20px;image-rendering:pixelated}
+.hint{font-size:10.5px;color:var(--muted);margin-top:8px}
+.sub{display:flex;justify-content:center;margin-top:10px}
+</style>
+<section class="sec wrap" id="firstrun" style="--c:#b8ff5e">
+  <div class="sec-grid">
+    <div class="txt">
+      <h2>Pick a sound before the globe appears</h2>
+      <div class="tags"><span class="tag"><i></i>Onboarding</span><span class="tag">4–8 Dec</span></div>
+      <p>Watching testers, I saw a clunky start: wait a few seconds for "Scanning frequencies…", tap, then face a sea of coloured dots where the slightest touch moved to a new station.</p>
+      <p>I redesigned the first screen to ask what you want to hear while stations load in the background. I kept picking optional: with nothing chosen the button reads "Tune in to everything". After tuning in, the globe flies to the nearest station in your picks and starts playing. Returning visitors see "Welcome back" with last time's picks already selected.</p>
+      <p>I gave the chips the same colours as the dots, so people learn the globe's colour code before the globe appears.</p>
+    </div>
+    <div class="demo">
+      <div class="demo-head"><span>The first screen, on a phone</span><div class="seg" data-for="firstrun" role="group" aria-label="Compare"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button></div></div>
+      <div class="stage phones"><div class="phone" id="phone"></div></div>
+      <div class="sub" id="frSub"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mock{padding:14px;display:grid;gap:12px}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bar h5{margin:0 auto 0 0;color:var(--cyan);font-size:15px;font-weight:600}
+.bp{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:rgba(6,12,24,.9);font-size:12px;color:var(--ink)}
+.bp i{width:7px;height:7px;border-radius:50%;background:var(--d);box-shadow:0 0 6px var(--d)}
+.bp i+i{margin-left:-3px}
+.bp svg,.ib svg{width:15px;height:15px}
+.card{position:relative;margin-top:16px;background:rgba(6,12,24,.85);border:1px solid var(--line);border-radius:14px;padding:12px 16px;--a:#ff5edb}
+.stab{position:absolute;right:14px;bottom:100%;height:22px;padding:0 10px;display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:rgba(6,12,24,.9);color:var(--a)}
+.stab svg{width:11px;height:11px}
+.spec{height:64px;margin-bottom:10px;border-bottom:1px solid var(--line2);padding-bottom:8px}
+.spec canvas{width:100%;height:100%;display:block}
+.nr{display:flex;align-items:center;gap:4px}
+.nm{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.nm span{display:inline-block;padding-right:48px;animation:crawl 14s linear infinite}
+@keyframes crawl{0%,18%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ib{display:grid;place-items:center;width:34px;height:34px;border:0;background:none;color:var(--muted);border-radius:50%}
+.ib.on{color:var(--a)}
+.ib.on svg.f{fill:currentColor}
+.trk{font-size:12.5px;color:var(--a);margin-top:2px}
+.plc{font-size:12px;color:var(--muted)}
+.sg{display:flex;align-items:center;gap:8px;margin-top:8px;font:11px "Geist Mono",monospace;color:var(--muted)}
+.sg .st{flex:1;color:var(--cyan);font-weight:600}
+.sg .meter i{width:12px;height:5px}
+</style>
+<section class="sec wrap" id="card" style="--c:#3dffb0">
+  <div class="sec-grid">
+    <div class="txt">
+      <h2>Controls next to the thing they control</h2>
+      <div class="tags"><span class="tag"><i></i>Interface</span><span class="tag">12 Nov to 2 Dec</span></div>
+      <p>Mute used to sit in the top bar with Genre and Random. It controls what you hear, so I moved it onto the station card beside Back, Hold and Favourite, where the thumb already rests and where every audio player keeps it. I kept Genre and Random together at the top: Random picks only from the genres you've chosen, so they read as one step.</p>
+      <p>On the card itself I added a now-playing line from the Worker, long names that crawl like a ticker and an optional spectrum drawer, and moved Back beside Hold and Favourite. For stations that won't share their audio with the browser, I drew a genre-shaped animation labelled "Simulated", so nobody mistakes it for a reading. In testing, the bars cost about 0.05 ms per frame to draw.</p>
+      <div class="ba">
+        <div style="--c:#5a6a7a"><b>Before</b>Mute top right, Back on the left of the name, no song titles.</div>
+        <div><b>After</b>One row of playback controls, now playing, spectrum on demand.</div>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="demo-head"><span>Top bar and station card</span><div class="seg" data-for="card" role="group" aria-label="Compare"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button></div></div>
+      <div class="stage mock" id="mock"></div>
+      <p class="note">Station name and song are sample content.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.prev{display:grid;gap:14px;padding:16px}
+.lp{border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#0b111c}
+.lp .img{aspect-ratio:1200/630;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 40%,#0b1730,#02030a 75%);display:grid;place-items:center;text-align:center;padding:10px}
+.lp .img canvas{width:52px;height:52px;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(94,242,255,.5))}
+.lp .img b{display:block;color:var(--cyan);font-size:clamp(20px,3vw,28px);letter-spacing:-.03em}
+.lp .img small{color:var(--soft);font-size:12px}
+.lp .img .gc{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.lp .img .gc i{width:7px;height:7px;border-radius:50%}
+.lp .meta{padding:10px 12px;font-size:13px}
+.lp .meta u{text-decoration:none;color:var(--muted);font-size:12px}
+.lp .meta strong{display:block;font-weight:600}
+.lp .meta span{color:var(--muted)}
+.ship{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.ship div{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:14px}
+.ship b{display:block;font-size:15px;margin-bottom:4px}
+.ship span{font-size:14px;color:var(--soft)}
+@media(max-width:520px){.ship{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec wrap" id="found" style="--c:#b69cff">
+  <div class="sec-grid">
+    <div class="txt">
+      <h2>Findable, shareable and ready to launch</h2>
+      <div class="tags"><span class="tag"><i></i>Reach</span><span class="tag">17 Nov to 30 Nov</span></div>
+      <p>A globe drawn in WebGL tells search engines and AI tools nothing. I wrote an About dialog in plain HTML that gives them the full story without running any script, and put it behind a quiet link in the footer. Then I added structured data, a canonical address and a designed link-preview card.</p>
+      <div class="ship">
+        <div><b>About dialog</b><span>How to listen, where stations come from, shortcuts, who made it.</span></div>
+        <div><b>Support TerraDial</b><span>A Stripe Payment Link behind a heart, opening in a new tab so the music keeps playing.</span></div>
+        <div><b>Cookieless analytics</b><span>Cloudflare Web Analytics: one script, no consent banner needed.</span></div>
+        <div><b>Launch copy</b><span>Product Hunt description, gallery plan, and posts for LinkedIn and X.</span></div>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="demo-head"><span>A terradial.net link shared in a chat</span><div class="seg" data-for="found" role="group" aria-label="Compare"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button></div></div>
+      <div class="stage prev" id="lp"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.close{border-top:1px solid var(--line2);padding-block:clamp(40px,6vw,80px)}
+.close h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:22px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.cols h3{font-size:18px;margin-bottom:10px;color:var(--cyan)}
+.cols ul{margin:0;padding-left:18px;color:var(--soft)}
+.cols li+li{margin-top:8px}
+.stack{margin-top:32px;display:flex;flex-wrap:wrap;gap:8px}
+.stack span{font:12.5px "Geist Mono",monospace;color:var(--soft);border:1px solid var(--line2);border-radius:999px;padding:6px 12px}
+.td-foot{border-top:1px solid var(--line2);padding-block:24px;font-size:13px;color:var(--muted)}
+.td-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="close wrap" id="lessons">
+  <h2>What the month taught</h2>
+  <div class="cols">
+    <div>
+      <h3>Lessons</h3>
+      <ul>
+        <li>Two different complaints can share one root cause. Making the dial snap onto stations fixed both the grain and part of the disorientation.</li>
+        <li>A wait is an opportunity. The genre picker turned dead loading time into the most useful choice in the app.</li>
+        <li>Performance is part of the experience. A hot phone ends a listening session as surely as a bad station does.</li>
+        <li>Stay small on purpose. I looked at a React audio component and turned it down; the native spectrum it inspired costs a fraction of a millisecond.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Still open</h3>
+      <ul>
+        <li>Building the shared station list needs Cloudflare's paid Workers plan. On the free plan, first visits fall back to Radio Browser.</li>
+        <li>Picks and favourites live in the browser, so they don't follow you between devices, and Safari may clear them after a week away.</li>
+        <li>I tested snap timing, the spectrum and the new first screen in headless browsers; they deserve more time on real phones.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="stack" aria-label="Built with"><span>Vanilla JS, HTML, CSS</span><span>globe.gl and Three.js</span><span>Web Audio API</span><span>Cloudflare Workers and KV</span><span>Radio Browser</span><span>Natural Earth borders</span></div>
+</section>
+<div class="td-foot"><div class="wrap"><span>TerraDial by Mike Morales · <a href="https://terradial.net">terradial.net</a></span><span>Dates come from working sessions and are approximate.</span></div></div>
+
+<div class="site-end">
+  <div class="cs-container">
+    <!-- CASE FOOTER -->
+    <footer class="cs-footer">
+      <a href="index.html">← Back to all work</a>
+      <a href="process-owner.html" class="next-cs">Process Owner + Record Presence →</a>
+    </footer>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="footer-meta">
+        <span class="footer-meta__location">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          Prague
+        </span>
+        <span class="footer-meta__datetime" id="footer-datetime"></span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const GEN = [
+  { id:'pop', label:'Pop & Hits', c:'#b8ff5e', w:.2 }, { id:'electronic', label:'Electronic', c:'#ff5edb', w:.16 },
+  { id:'rock', label:'Rock', c:'#ff8a3d', w:.14 }, { id:'hiphop', label:'Hip-Hop & R&B', c:'#ff5e6c', w:.07 },
+  { id:'jazz', label:'Jazz & Soul', c:'#ffd166', w:.08 }, { id:'classical', label:'Classical', c:'#b69cff', w:.08 },
+  { id:'world', label:'World & Folk', c:'#3dffb0', w:.12 }, { id:'news', label:'News & Talk', c:'#f4efe0', w:.15 }
+];
+let seed = 7;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const smooth = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+const fit = c => { const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); return d; };
+function noise(c) { const x = c.getContext('2d'), im = x.createImageData(c.width, c.height); for (let i = 0; i < im.data.length; i += 4) { im.data[i] = im.data[i+1] = im.data[i+2] = 255; im.data[i+3] = Math.random() * 255 | 0; } x.putImageData(im, 0, 0); }
+const DEG = 180 / Math.PI;
+function sprite(c, phase = 0) {
+  const x = c.getContext('2d'), N = 13, R = N / 2; x.clearRect(0, 0, N, N);
+  for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
+    const a = (px + .5 - R) / R, b = (py + .5 - R) / R, r2 = a * a + b * b; if (r2 > 1) continue;
+    let lit = r2 > .8;
+    if (!lit) { const z = Math.sqrt(1 - r2), lat = Math.asin(-b) * DEG, lon = Math.atan2(a, z) * DEG + phase, m = ((lon % 60) + 60) % 60;
+      lit = Math.min(m, 60 - m) < 9 || Math.abs(lat) < 6 || Math.abs(Math.abs(lat) - 45) < 6; }
+    x.fillStyle = lit ? '#5ef2ff' : 'rgba(94,242,255,.16)'; x.fillRect(px, py, 1, 1);
+  }
+}
+document.querySelectorAll('canvas.sprite').forEach(c => sprite(c));
+
+/* visibility: demos only animate while on screen */
+const vis = {};
+const io = new IntersectionObserver(es => es.forEach(e => vis[e.target.id] = e.isIntersecting));
+document.querySelectorAll('section[id]').forEach(s => io.observe(s));
+const modes = { genres:'after', detent:'after', buffer:'after', heat:'after', loading:'first', firstrun:'after', card:'after', found:'after' };
+const onMode = {};
+document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  modes[seg.dataset.for] = b.dataset.m; onMode[seg.dataset.for] && onMode[seg.dataset.for]();
+}));
+
+/* ---------- timeline dial ---------- */
+const MS = [
+  { day:0, when:'9 Nov', t:'Eight genres, not one', c:'#b8ff5e', go:'genres', s:'Globe Radio became TerraDial: every kind of radio, each genre with its own colour, a mute button, and no more hard-coded "Fly to Berlin".' },
+  { day:.7, when:'9 Nov', t:'A globe that sleeps', c:'#ffd166', go:'heat', s:'Devices ran hot, so I made the 3D scene pause when nothing moves, render at 1.5× pixels and ask for the low-power GPU.' },
+  { day:1.4, when:'10 Nov', t:'The dial clicks into place', c:'#5ef2ff', go:'detent', s:'I traced tester feedback to one cause: the dial never snapped onto a station. I made stations snap under the crosshair and added country borders and a location readout.' },
+  { day:3, when:'12 Nov', t:'Sonar instead of static', c:'#ff5edb', go:'buffer', s:'A soft two-note ping replaces harsh static while a chosen station buffers. Long station names crawl like a ticker.' },
+  { day:8, when:'17 Nov', t:'Support TerraDial', c:'#b69cff', go:'found', s:'A Stripe Payment Link behind a heart in the footer, plus launch posts for LinkedIn and X.' },
+  { day:11, when:'20 Nov', t:'Readable by search and AI', c:'#b69cff', go:'found', s:'A plain-HTML About dialog, structured data, a canonical address and a designed link-preview card. Back moved beside Hold and Favourite.' },
+  { day:14, when:'23 Nov', t:'A spectrum you can open', c:'#3dffb0', go:'card', s:'An optional drawer of live frequency bars on the station card, with an honest "Simulated" label where audio can\'t be read.' },
+  { day:15.2, when:'24 Nov', t:'One small station list', c:'#ff8a3d', go:'loading', s:'The Worker builds a compact list every 6 hours and the browser keeps a copy: 1 request instead of 22, and none on return visits.' },
+  { day:21, when:'30 Nov', t:'Cookieless analytics', c:'#b69cff', go:'found', s:'I added Cloudflare Web Analytics with one script and no consent banner, after drafting the Product Hunt launch copy the week before.' },
+  { day:23, when:'2 Dec', t:'Controls where they act', c:'#3dffb0', go:'card', s:'I moved Mute from the top bar onto the station card, next to the other playback controls.' },
+  { day:25.5, when:'4–8 Dec', t:'Pick a sound before the globe', c:'#b8ff5e', go:'firstrun', s:'A genre picker fills the loading wait, any mix of genres, "Welcome back" for returning listeners, a bottom sheet on phones.' }
+];
+const SPAN = 29, scale = $('scale'), needle = $('needle'), dial = $('dial');
+const pct = d => d / SPAN * 100;
+for (let d = 0; d <= SPAN; d++) {
+  const date = new Date(2026, 10, 9 + d), wk = date.getDay() === 1;
+  scale.insertAdjacentHTML('beforeend', `<span class="tick${wk ? ' wk' : ''}" style="left:${pct(d)}%"></span>`);
+  if (wk) scale.insertAdjacentHTML('beforeend', `<span class="tlab" style="left:${pct(d)}%">${date.getDate()} ${date.getMonth() === 10 ? 'Nov' : 'Dec'}</span>`);
+}
+MS.forEach((m, i) => scale.insertAdjacentHTML('beforeend', `<span class="pip" data-i="${i}" style="left:${pct(m.day)}%;--c:${m.c}"></span>`));
+const pips = [...scale.querySelectorAll('.pip')];
+let pos = MS[MS.length - 1].day, cur = -1, anim = 0;
+const readEl = $('read'), rNoise = $('readNoise'), rBars = [...readEl.querySelectorAll('.meter i')];
+function nearest(p) { let b = 0; MS.forEach((m, i) => { if (Math.abs(m.day - p) < Math.abs(MS[b].day - p)) b = i; }); return b; }
+function renderDial() {
+  needle.style.left = pct(pos) + '%';
+  const i = nearest(pos), m = MS[i], dist = Math.abs(m.day - pos), sig = smooth(1 - dist / 1.6);
+  if (i !== cur) {
+    cur = i; pips.forEach((p, k) => p.classList.toggle('on', k === i));
+    readEl.style.setProperty('--c', m.c);
+    $('rWhen').textContent = `${m.when} 2026 · ${i + 1} of ${MS.length}`; $('rTitle').textContent = m.t; $('rText').textContent = m.s;
+    const go = $('rGo'); go.href = '#' + m.go; go.setAttribute('aria-label', 'See the change: ' + m.t);
+    $('prev').disabled = i === 0; $('next').disabled = i === MS.length - 1;
+    dial.setAttribute('aria-valuenow', i); dial.setAttribute('aria-valuetext', `${m.when}: ${m.t}`);
+  }
+  rBars.forEach((b, k) => b.classList.toggle('on', k < Math.round(sig * 5)));
+  rNoise.style.opacity = ((1 - sig) * .55).toFixed(2);
+  if (sig < .95) noise(rNoise);
+}
+function glideTo(target) {
+  cancelAnimationFrame(anim);
+  const from = pos, t0 = performance.now(), ms = RM.matches ? 0 : 260;
+  const step = now => { const k = ms ? Math.min(1, (now - t0) / ms) : 1; pos = from + (target - from) * (1 - Math.pow(1 - k, 3)); renderDial(); if (k < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+let dragDial = false;
+const dialPos = e => { const r = scale.getBoundingClientRect(); return Math.max(0, Math.min(SPAN, (e.clientX - r.left) / r.width * SPAN)); };
+dial.addEventListener('pointerdown', e => { dragDial = true; dial.setPointerCapture(e.pointerId); cancelAnimationFrame(anim); pos = dialPos(e); renderDial(); });
+dial.addEventListener('pointermove', e => { if (!dragDial) return; pos = dialPos(e); renderDial(); });
+const release = () => { if (!dragDial) return; dragDial = false; glideTo(MS[nearest(pos)].day); };
+dial.addEventListener('pointerup', release); dial.addEventListener('pointercancel', release);
+const stepMs = d => glideTo(MS[Math.max(0, Math.min(MS.length - 1, nearest(pos) + d))].day);
+dial.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); stepMs(-1); } if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); stepMs(1); } });
+$('prev').onclick = () => stepMs(-1); $('next').onclick = () => stepMs(1);
+renderDial();
+
+/* ---------- genres map ---------- */
+const CITIES = [[50,14,40],[48,2,30],[52,-1,26],[52,13,26],[41,12,18],[40,-4,16],[59,18,10],[55,37,12],[40,-74,22],[34,-118,16],[42,-88,10],[45,-75,10],[19,-99,12],[-23,-46,16],[-34,-58,10],[4,-74,8],[6,3,8],[-1,37,6],[-26,28,8],[30,31,6],[28,77,10],[35,139,14],[37,127,10],[1,104,6],[-33,151,10],[-37,175,5],[25,55,5],[13,100,6]];
+const ST = [];
+CITIES.forEach(([la, lo, n]) => { for (let k = 0; k < n; k++) {
+  let r = rnd(), g = GEN[GEN.length - 1]; for (const x of GEN) { if (r < x.w) { g = x; break; } r -= x.w; }
+  ST.push({ la: la + (rnd() - .5) * 6 * Math.sqrt(rnd()), lo: lo + (rnd() - .5) * 8 * Math.sqrt(rnd()), g });
+} });
+const gPick = new Set();
+const gChips = $('gChips');
+gChips.innerHTML = GEN.map(g => `<button class="chip" data-g="${g.id}" aria-pressed="false" style="--c:${g.c}"><i></i>${g.label.replace('&', '&amp;')}</button>`).join('');
+gChips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b || modes.genres === 'before') return; const id = b.dataset.g; gPick.has(id) ? gPick.delete(id) : gPick.add(id); drawMap(); });
+const mapC = $('mapC');
+function drawMap() {
+  const d = fit(mapC), x = mapC.getContext('2d'), W = mapC.width, H = mapC.height, before = modes.genres === 'before';
+  x.clearRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(150,215,255,.08)'; x.lineWidth = d;
+  for (let la = -60; la <= 75; la += 15) { const y = (80 - la) / 145 * H; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
+  for (let lo = -150; lo <= 180; lo += 30) { const X = (lo + 165) / 345 * W; x.beginPath(); x.moveTo(X, 0); x.lineTo(X, H); x.stroke(); }
+  let n = 0;
+  for (const s of ST) {
+    let col;
+    if (before) { if (s.g.id !== 'electronic') continue; col = '#ff5edb'; }
+    else { if (gPick.size && !gPick.has(s.g.id)) continue; col = s.g.c; }
+    n++;
+    const X = (s.lo + 165) / 345 * W, Y = (80 - s.la) / 145 * H;
+    x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 6 * d;
+    x.beginPath(); x.arc(X, Y, 2.4 * d, 0, 7); x.fill();
+  }
+  x.shadowBlur = 0;
+  gChips.querySelectorAll('.chip').forEach(b => { b.disabled = before && b.dataset.g !== 'electronic'; b.setAttribute('aria-pressed', String(before ? b.dataset.g === 'electronic' : gPick.has(b.dataset.g))); });
+  $('gNote').textContent = (before ? 'Electronic only, the one genre Globe Radio played. ' : gPick.size ? `${gPick.size} picked: the globe shows only those. ` : 'Nothing picked shows everything. Tap genres to combine them. ') + 'Illustrative dots, not real station positions.';
+}
+onMode.genres = drawMap;
+new ResizeObserver(drawMap).observe(mapC);
+
+/* ---------- hero: the web app, idling ---------- */
+const hgC = $('heroGlobe'), hWhere = $('heroWhere');
+let hgLo = 15.5, hgLast = 0, hgD = 1;
+const HG = [];
+seed = 99;
+for (const s of ST) HG.push(s);
+for (let k = 0; k < 260; k++) { const c = CITIES[k % CITIES.length]; let r = rnd(), g = GEN[7]; for (const x of GEN) { if (r < x.w) { g = x; break; } r -= x.w; } HG.push({ la: c[0] + (rnd() - .5) * 14, lo: c[1] + (rnd() - .5) * 18, g }); }
+function drawHero() {
+  const x = hgC.getContext('2d'), W = hgC.width, H = hgC.height, d = hgD, cx = W / 2, cy = H * .46, R = H * .4;
+  const la0 = 30 * Math.PI / 180, lo0 = hgLo * Math.PI / 180;
+  x.clearRect(0, 0, W, H);
+  for (let k = 0; k < 60; k++) { const sx = (k * 97.3 % 100) / 100 * W, sy = (k * 53.7 % 100) / 100 * H; x.fillStyle = `rgba(200,220,255,${.15 + (k % 5) * .08})`; x.fillRect(sx, sy, d, d); }
+  const at = x.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.25); at.addColorStop(0, 'rgba(58,155,255,.45)'); at.addColorStop(1, 'rgba(58,155,255,0)');
+  x.fillStyle = at; x.beginPath(); x.arc(cx, cy, R * 1.25, 0, 7); x.fill();
+  const gr = x.createRadialGradient(cx - R * .35, cy - R * .35, R * .1, cx, cy, R); gr.addColorStop(0, '#0f2442'); gr.addColorStop(1, '#03070f');
+  x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
+  const P = (la, lo) => { const cosc = Math.sin(la0) * Math.sin(la) + Math.cos(la0) * Math.cos(la) * Math.cos(lo - lo0);
+    return [cx + R * Math.cos(la) * Math.sin(lo - lo0), cy - R * (Math.cos(la0) * Math.sin(la) - Math.sin(la0) * Math.cos(la) * Math.cos(lo - lo0)), cosc]; };
+  x.strokeStyle = 'rgba(150,215,255,.1)'; x.lineWidth = d;
+  for (let lo = -180; lo < 180; lo += 30) { x.beginPath(); let pen = false; for (let la = -90; la <= 90; la += 5) { const [X, Y, c] = P(la * Math.PI / 180, lo * Math.PI / 180); if (c < 0) { pen = false; continue; } pen ? x.lineTo(X, Y) : x.moveTo(X, Y); pen = true; } x.stroke(); }
+  for (let la = -60; la <= 60; la += 30) { x.beginPath(); let pen = false; for (let lo = -180; lo <= 180; lo += 5) { const [X, Y, c] = P(la * Math.PI / 180, lo * Math.PI / 180); if (c < 0) { pen = false; continue; } pen ? x.lineTo(X, Y) : x.moveTo(X, Y); pen = true; } x.stroke(); }
+  for (const s of HG) { const [X, Y, c] = P(s.la * Math.PI / 180, s.lo * Math.PI / 180); if (c < .02) continue;
+    x.globalAlpha = .35 + .65 * c; x.fillStyle = s.g.c; x.beginPath(); x.arc(X, Y, 1.5 * d, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+  const lng = ((hgLo + 540) % 360) - 180;
+  hWhere.textContent = `Over ${lng > -20 && lng < 45 ? 'Europe' : lng >= 45 && lng < 150 ? 'Asia' : lng >= 150 ? 'the Pacific' : lng > -60 ? 'the Atlantic' : 'the Americas'} · 30.0°N ${Math.abs(lng).toFixed(1)}°${lng >= 0 ? 'E' : 'W'}`;
+}
+new ResizeObserver(() => { hgD = fit(hgC); drawHero(); }).observe(hgC);
+function tickHero(t) { if (RM.matches || t - hgLast < 33) return; const dt = hgLast ? Math.min(100, t - hgLast) : 33; hgLast = t; hgLo -= dt * .004; drawHero(); }
+
+/* ---------- detent strip ---------- */
+const dStrip = $('dStrip'), dC = $('dC'), dNoise = $('dNoise'), dBars = [...$('dMeter').querySelectorAll('i')];
+const DS = []; seed = 21;
+for (let k = 0; k < 16; k++) DS.push(.02 + rnd() * .3);
+for (let k = 0; k < 34; k++) DS.push(.36 + rnd() * .3);
+for (let k = 0; k < 12; k++) DS.push(.7 + rnd() * .28);
+DS.sort((a, b) => a - b);
+const CAP = .03;
+let dx = .5, dTuned = null, dDrag = false, dDown = 0, dTravel = 0, dAnim = 0;
+const dNear = () => { let b = 0; DS.forEach((s, i) => { if (Math.abs(s - dx) < Math.abs(DS[b] - dx)) b = i; }); return b; };
+function dTrack() {
+  const n = dNear();
+  if (dTuned !== null && Math.abs(DS[dTuned] - dx) < CAP * .7) return;
+  dTuned = Math.abs(DS[n] - dx) < CAP ? n : null;
+}
+function drawStrip() {
+  const d = fit(dC), x = dC.getContext('2d'), W = dC.width, H = dC.height;
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = 'rgba(150,215,255,.06)'; x.fillRect(W * .34, 0, W * .34, H);
+  x.fillStyle = 'rgba(198,212,225,.5)'; x.font = `${12 * d}px "Geist Mono",monospace`; x.textAlign = 'center';
+  x.fillText('busy region', W * .51, 18 * d);
+  for (let f = 88; f <= 108; f += 2) { const X = (f - 88) / 20 * W; x.fillRect(X, H - 18 * d, d, (f % 4 ? 5 : 9) * d); }
+  DS.forEach((s, i) => { x.fillStyle = i === dTuned ? '#5ef2ff' : 'rgba(94,242,255,.55)'; x.beginPath(); x.arc(s * W, H * .52, (i === dTuned ? 5 : 3.2) * d, 0, 7); x.fill(); });
+  const X = dx * W;
+  x.strokeStyle = '#5ef2ff'; x.lineWidth = 1.5 * d; x.beginPath(); x.arc(X, H * .52, 18 * d, 0, 7); x.stroke();
+  x.beginPath(); x.moveTo(X, H * .52 - 30 * d); x.lineTo(X, H * .52 - 21 * d); x.moveTo(X, H * .52 + 21 * d); x.lineTo(X, H * .52 + 30 * d); x.stroke();
+  const dist = dTuned === null ? 1 : Math.abs(DS[dTuned] - dx), sig = dTuned === null ? 0 : smooth(1 - dist / CAP), lit = Math.round(sig * 5);
+  dBars.forEach((b, k) => b.classList.toggle('on', k < lit));
+  dNoise.style.opacity = (.04 + .5 * (1 - sig)).toFixed(2);
+  $('dFreq').textContent = (88 + dx * 20).toFixed(1) + ' MHz';
+  dStrip.setAttribute('aria-valuenow', (88 + dx * 20).toFixed(1));
+  $('dMsg').textContent = dTuned === null ? 'Between stations: static only.' : lit >= 5 ? `Locked on ${(88 + DS[dTuned] * 20).toFixed(1)}. Clean signal, static gone.` : `Tuned to ${(88 + DS[dTuned] * 20).toFixed(1)}, but ${(dist / CAP * 5).toFixed(1)} steps off-centre: signal ${lit} of 5, static still audible.`;
+}
+function dGlide(to) {
+  cancelAnimationFrame(dAnim);
+  const from = dx, t0 = performance.now(), ms = RM.matches ? 0 : 320;
+  const st = now => { const k = ms ? Math.min(1, (now - t0) / ms) : 1; dx = from + (to - from) * (1 - Math.pow(1 - k, 3)); drawStrip(); if (k < 1) dAnim = requestAnimationFrame(st); };
+  dAnim = requestAnimationFrame(st);
+}
+const sx = e => { const r = dStrip.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+dStrip.addEventListener('pointerdown', e => { dDrag = true; dStrip.setPointerCapture(e.pointerId); cancelAnimationFrame(dAnim); dDown = e.clientX; dTravel = 0; });
+dStrip.addEventListener('pointermove', e => { if (!dDrag) return; dTravel = Math.max(dTravel, Math.abs(e.clientX - dDown)); dx = sx(e); dTrack(); drawStrip(); });
+function dRelease() {
+  if (!dDrag) return; dDrag = false;
+  if (modes.detent === 'before') return;
+  if (dTravel < 12 && dTuned !== null) { dGlide(DS[dTuned]); return; }
+  const n = dNear(); if (Math.abs(DS[n] - dx) < CAP) { dTuned = n; dGlide(DS[n]); }
+}
+dStrip.addEventListener('pointerup', dRelease); dStrip.addEventListener('pointercancel', dRelease);
+dStrip.addEventListener('keydown', e => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!k) return; e.preventDefault(); dx = Math.max(0, Math.min(1, dx + k * .012)); dTrack(); drawStrip(); clearTimeout(dStrip._t); dStrip._t = setTimeout(() => { dDrag = true; dTravel = 99; dRelease(); }, 350); });
+function resetStrip() { const n = DS.findIndex(s => s > .5); dTuned = n; dx = DS[n] + CAP * .5; if (modes.detent === 'after') dGlide(DS[n]); drawStrip(); }
+onMode.detent = resetStrip;
+new ResizeObserver(drawStrip).observe(dC);
+resetStrip();
+
+/* ---------- buffering sound ---------- */
+let ac = null, bNodes = [], bTimers = [], bOn = false, bUntil = 0;
+const bNoise = $('bNoise'), bRing = $('bRing'), bStatus = $('bStatus');
+function setStat(t, live) { bStatus.textContent = t; bStatus.classList.toggle('live', !!live); }
+function bStop() { bTimers.forEach(clearTimeout); bTimers = []; bNodes.forEach(n => { try { n.stop(); } catch (e) {} }); bNodes = []; bOn = false; bNoise.style.opacity = 0; setStat('Ready'); }
+function ping(out) {
+  const t0 = ac.currentTime + .02;
+  for (const [f, v, dur] of [[1046.5, .22, 1.3], [523.25, .08, 1.1]]) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + .05); bNodes.push(o);
+  }
+  bRing.classList.remove('go'); void bRing.offsetWidth; bRing.classList.add('go');
+}
+$('bStop').onclick = bStop;
+$('bPlay').onclick = () => {
+  bStop();
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { setStat('Audio unavailable'); return; }
+  const master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
+  const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = .4;
+  const ng = ac.createGain(); src.connect(bp); bp.connect(ng); ng.connect(master); src.start(); bNodes.push(src);
+  const t = ac.currentTime, after = modes.buffer === 'after';
+  ng.gain.setValueAtTime(after ? .04 : .17, t); ng.gain.setValueAtTime(after ? .04 : .17, t + 4.6); ng.gain.linearRampToValueAtTime(.01, t + 5);
+  bOn = true; bUntil = performance.now() + 5000;
+  setStat(after ? 'Buffering…' : 'Tuning…');
+  if (after) {
+    const pIn = ac.createGain(), echo = ac.createDelay(1), tone = ac.createBiquadFilter(), fb = ac.createGain();
+    echo.delayTime.value = .32; tone.type = 'lowpass'; tone.frequency.value = 1800; fb.gain.value = .4;
+    pIn.connect(master); pIn.connect(echo); echo.connect(tone); tone.connect(fb); fb.connect(echo); tone.connect(master);
+    [0, 1600, 3200].forEach(ms => bTimers.push(setTimeout(() => ping(pIn), ms)));
+  }
+  bTimers.push(setTimeout(() => { bOn = false; bNoise.style.opacity = .03; setStat('On Air', true); }, 4800));
+  bTimers.push(setTimeout(() => { try { src.stop(); } catch (e) {} }, 5200));
+};
+onMode.buffer = bStop;
+
+/* ---------- render loop ---------- */
+const hG = $('hGlobe'), hStrip = $('hStrip');
+hStrip.innerHTML = '<i></i>'.repeat(50);
+const hBars = [...hStrip.children], buckets = new Array(50).fill(0);
+let rot = 0, vel = 0, awakeUntil = 0, hDrag = false, hLastX = 0, bucketAt = performance.now();
+function drawGlobe() {
+  const d = fit(hG), x = hG.getContext('2d'), W = hG.width, R = W * .42, c = W / 2;
+  x.clearRect(0, 0, W, W);
+  const gr = x.createRadialGradient(c - R * .3, c - R * .3, R * .1, c, c, R); gr.addColorStop(0, '#12305a'); gr.addColorStop(1, '#050b18');
+  x.fillStyle = gr; x.beginPath(); x.arc(c, c, R, 0, 7); x.fill();
+  x.strokeStyle = 'rgba(94,242,255,.55)'; x.lineWidth = 1.2 * d;
+  for (let k = 0; k < 6; k++) { const a = rot + k * Math.PI / 6, rx = Math.abs(Math.cos(a)) * R; x.beginPath(); x.ellipse(c, c, Math.max(.5, rx), R, 0, 0, 7); x.stroke(); }
+  for (const la of [-.5, 0, .5]) { const y = c + la * R, rx = Math.sqrt(1 - la * la) * R; x.beginPath(); x.ellipse(c, y, rx, rx * .18, 0, 0, 7); x.stroke(); }
+  x.strokeStyle = '#5ef2ff'; x.lineWidth = 1.6 * d; x.beginPath(); x.arc(c, c, R, 0, 7); x.stroke();
+}
+hG.addEventListener('pointerdown', e => { hDrag = true; hG.setPointerCapture(e.pointerId); hLastX = e.clientX; awakeUntil = performance.now() + 1200; });
+hG.addEventListener('pointermove', e => { if (!hDrag) return; const dxp = e.clientX - hLastX; hLastX = e.clientX; vel = dxp * .01; rot += vel; awakeUntil = performance.now() + 1200; });
+const hUp = () => { hDrag = false; awakeUntil = performance.now() + 1200; };
+hG.addEventListener('pointerup', hUp); hG.addEventListener('pointercancel', hUp);
+onMode.heat = () => { buckets.fill(0); };
+new ResizeObserver(drawGlobe).observe(hG);
+function tickHeat(t) {
+  while (t - bucketAt > 200) { buckets.shift(); buckets.push(0); bucketAt += 200; }
+  const draw = modes.heat === 'before' || hDrag || t < awakeUntil;
+  if (draw) { if (!hDrag) { vel *= .94; rot += vel; } drawGlobe(); buckets[49]++; }
+  let sum = 0; const peak = 24;
+  buckets.forEach((b, i) => { sum += b; hBars[i].style.height = Math.min(100, b / peak * 100) + '%'; });
+  $('hCount').textContent = sum.toLocaleString();
+}
+
+/* ---------- loading ---------- */
+const lRB = $('lRB'), lW = $('lW'), lS = $('lS');
+function showLoad() {
+  const m = modes.loading;
+  const set = (el, n, col, label) => { el.innerHTML = '<i></i>'.repeat(n) + (label ? `<em>${label}</em>` : ''); el.style.setProperty('--rc', col);
+    [...el.querySelectorAll('i')].forEach((b, k) => setTimeout(() => b.classList.add('in'), RM.matches ? 0 : 40 + k * 45)); };
+  if (m === 'before') { set(lRB, 22, '#ff8a3d', ''); set(lW, 0, '', 'not used yet'); set(lS, 0, '', 'none'); }
+  if (m === 'first') { set(lRB, 0, '', 'only if the Worker fails'); set(lW, 1, '#5ef2ff', '/stations'); set(lS, 0, '', 'saved for next time'); }
+  if (m === 'return') { set(lRB, 0, '', ''); set(lW, 0, '', 'quiet refresh after 6 h'); set(lS, 1, '#b8ff5e', 'read from this browser'); }
+  const S = { before:['22', 'several MB', 'no limit'], first:['1', '~220 KB', '~0.5 s'], return:['0', '0 KB', '~0.4 s'] }[m];
+  $('lReq').textContent = S[0]; $('lSize').textContent = S[1]; $('lTime').textContent = S[2];
+  $('lNote').textContent = m === 'before' ? 'Before: each query waited as long as the slowest mirror took; no time limit was set.' : 'Times were measured against simulated servers during development, not live traffic.';
+}
+onMode.loading = showLoad; showLoad();
+
+/* ---------- first run phone ---------- */
+const phone = $('phone'), frSub = $('frSub');
+let fr = { picks:new Set(), returning:false, ready:false }, frTimer = 0, frSpin = 0;
+function frRender() {
+  clearTimeout(frTimer); clearInterval(frSpin);
+  if (modes.firstrun === 'before') {
+    phone.innerHTML = `<canvas class="lg sprite" width="13" height="13"></canvas><h4>TerraDial</h4><p class="tl">Spin the Earth. Tune in to live radio worldwide.</p><div style="flex:1;display:grid;place-items:center;font-size:11.5px;color:var(--muted);padding:0 8px">Nothing to do but wait</div><button class="cta wait" id="frBtn"><canvas width="13" height="13"></canvas><span>Scanning frequencies…</span></button><p class="hint">Loading stations</p>`;
+    frSub.innerHTML = '<button class="pill" id="frReplay">Replay the wait</button>';
+    $('frReplay').onclick = frRender;
+    const sc = phone.querySelector('.cta canvas'); let ph = 0; sprite(sc, 0);
+    frSpin = setInterval(() => { ph = (ph + 10) % 360; sprite(sc, ph); }, 100);
+    frTimer = setTimeout(() => { clearInterval(frSpin); const b = $('frBtn'); b.classList.remove('wait'); b.innerHTML = 'Tune in · 3,601 stations'; phone.querySelector('.hint').textContent = 'Then: every genre at once on the globe'; }, 2800);
+  } else {
+    const n = fr.picks.size, list = GEN.filter(g => fr.picks.has(g.id));
+    const cta = !n ? 'Tune in to everything' : n === 1 ? `Tune in · ${list[0].label}` : `Tune in · ${n} picks`;
+    phone.innerHTML = `<canvas class="lg sprite" width="13" height="13"></canvas><h4>TerraDial</h4><p class="tl">Spin the Earth and tune in</p>
+      <div class="ph3">${fr.returning ? 'Welcome back' : 'What do you want to hear?'}</div>
+      <p class="help">${fr.returning ? 'Your genres from last time are selected. Change them, or just tune in.' : 'Pick a few, or skip and hear everything.'}</p>
+      <div class="pchips">${GEN.map(g => `<button class="chip" data-g="${g.id}" aria-pressed="${fr.picks.has(g.id)}" style="--c:${g.c}"><i></i>${g.label.replace('&', '&amp;')}</button>`).join('')}${fr.returning ? '<button class="chip fav" aria-pressed="false" style="--c:#ff5e6c"><i></i>Favourites</button>' : ''}</div>
+      <button class="clr${n ? '' : ' off'}" id="frClr">Clear selection</button>
+      <button class="cta">${cta.replace('&', '&amp;')}</button><p class="hint">${fr.returning ? 'Changes here become your new starting genres' : 'Your picks are saved in this browser'}</p>`;
+    frSub.innerHTML = `<div class="seg" role="group" aria-label="Visitor"><button aria-pressed="${!fr.returning}" id="frFirst">First visit</button><button aria-pressed="${fr.returning}" id="frBack">Welcome back</button></div>`;
+    $('frFirst').onclick = () => { fr.returning = false; fr.picks.clear(); frRender(); };
+    $('frBack').onclick = () => { fr.returning = true; fr.picks = new Set(['electronic', 'jazz']); frRender(); };
+    $('frClr').onclick = () => { fr.picks.clear(); frRender(); };
+    phone.querySelector('.pchips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b || !b.dataset.g) return; fr.picks.has(b.dataset.g) ? fr.picks.delete(b.dataset.g) : fr.picks.add(b.dataset.g); frRender(); });
+  }
+  phone.querySelectorAll('canvas.sprite').forEach(c => sprite(c));
+}
+onMode.firstrun = frRender; frRender();
+
+/* ---------- station card ---------- */
+const IC = {
+  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+  fav:'<svg class="f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.3-4.5-9.3-9C1.3 8.1 3.3 4.6 6.8 4.6c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.5 0 5.5 3.5 4.1 6.9-2 4.5-9.3 9-9.3 9z"/></svg>',
+  rand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>',
+  bars:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 10V6M6 10V2M10 10V5"/></svg>'
+};
+const NAME = 'Nocturne Deep House Radio · Prague 24/7';
+let specOpen = true, specCv = null; const specV = new Float32Array(31);
+function cardRender() {
+  const m = $('mock'), before = modes.card === 'before', meter = '<div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>';
+  if (before) {
+    m.innerHTML = `<div class="bar"><h5>TerraDial</h5><span class="bp" style="--d:#ff5edb"><i></i>Electronic</span><span class="bp">${IC.mute}Mute</span><span class="bp">${IC.rand}Random</span></div>
+      <div class="card"><div class="nr"><button class="ib" aria-label="Back">${IC.back}</button><div class="nm" style="-webkit-mask-image:none;mask-image:none;text-overflow:ellipsis">${NAME}</div><button class="ib" aria-label="Hold">${IC.lock}</button><button class="ib on" aria-label="Favourite">${IC.fav}</button></div>
+      <div class="plc">Prague, Czechia — Electronic · house · deep</div><div class="sg"><span class="st">On Air</span>SIGNAL ${meter}</div></div>`;
+    specCv = null;
+  } else {
+    m.innerHTML = `<div class="bar"><h5>TerraDial</h5><span class="bp" style="--d:#ff5edb">${['#ff5edb', '#ffd166', '#b8ff5e'].map(c => `<i style="--d:${c}"></i>`).join('')}3 picks</span><span class="bp" aria-label="Random">${IC.rand}</span></div>
+      <div class="card"><button class="stab" id="stab" aria-expanded="${specOpen}" aria-label="Toggle spectrum">${IC.bars}</button>${specOpen ? '<div class="spec"><canvas id="specCv"></canvas></div>' : ''}
+      <div class="nr"><div class="nm"><span>${NAME}</span><span aria-hidden="true">${NAME}</span></div><button class="ib" aria-label="Mute">${IC.mute}</button><button class="ib" aria-label="Back">${IC.back}</button><button class="ib" aria-label="Hold">${IC.lock}</button><button class="ib on" aria-label="Favourite">${IC.fav}</button></div>
+      <div class="trk">♪ Night Drive — Sample Artist</div><div class="plc">Prague, Czechia — Electronic · house · deep</div><div class="sg"><span class="st">On Air</span>SIGNAL ${meter}</div></div>`;
+    $('stab').onclick = () => { specOpen = !specOpen; cardRender(); };
+    specCv = $('specCv'); if (specCv) fit(specCv);
+  }
+}
+function tickSpec(t) {
+  if (!specCv) return;
+  if (specCv.width !== Math.round(specCv.getBoundingClientRect().width * Math.min(devicePixelRatio || 1, 2))) fit(specCv);
+  const x = specCv.getContext('2d'), W = specCv.width, H = specCv.height, n = 31, ts = t / 1000, beat = ts * 124 / 60;
+  const kick = Math.exp(-(beat % 1) * 6), hat = Math.exp(-((beat + .5) % 1) * 12);
+  x.clearRect(0, 0, W, H);
+  const pitch = W / n, dia = Math.min(pitch * .62, 6 * (W / specCv.clientWidth)), rad = dia / 2, rowP = dia + 2.5 * (W / specCv.clientWidth), rows = Math.max(4, Math.floor(H / rowP));
+  for (let i = 0; i < n; i++) {
+    const p = i / (n - 1);
+    let v = .66 - .42 * p + .07 * Math.sin(p * 7 + 1) + .1 * Math.sin(ts * (1 + i % 5 * .4) + i);
+    v += .5 * kick * Math.max(0, 1 - p * 3.5) + .24 * hat * smooth((p - .55) / .45);
+    v = Math.max(0, Math.min(1, v * (.9 + .1 * kick)));
+    specV[i] += (v - specV[i]) * (v > specV[i] ? .5 : .12);
+    const lit = specV[i] * rows;
+    for (let r = 0; r < rows; r++) {
+      x.fillStyle = r < lit ? (r < lit - 1 ? '#ff5edb' : `rgba(255,94,219,${(lit - r).toFixed(2)})`) : 'rgba(255,94,219,.13)';
+      x.beginPath(); x.arc((i + .5) * pitch, H - rad - r * rowP, rad, 0, 7); x.fill();
+    }
+  }
+}
+onMode.card = cardRender; cardRender();
+
+/* ---------- link preview ---------- */
+function lpRender() {
+  const el = $('lp');
+  if (modes.found === 'before') {
+    el.innerHTML = `<div class="lp"><div class="meta"><u>terradial.net</u><strong>TerraDial</strong><span>No description or image: the page told chat apps nothing about itself.</span></div></div>`;
+  } else {
+    el.innerHTML = `<div class="lp"><div class="img"><div><canvas class="sprite" width="13" height="13"></canvas><b>TerraDial</b><small>Spin the Earth. Tune in to live radio worldwide.</small><div class="gc">${GEN.map(g => `<i style="background:${g.c}"></i>`).join('')}</div></div></div>
+      <div class="meta"><u>terradial.net</u><strong>TerraDial: live radio from around the world on a 3D globe</strong><span>Spin the Earth, line up a city with the crosshair and tune in to live radio. Free, in your browser, no sign-up.</span></div></div>`;
+    el.querySelectorAll('canvas.sprite').forEach(c => sprite(c));
+  }
+}
+onMode.found = lpRender; lpRender();
+
+/* ---------- one loop for every live demo ---------- */
+let lastN = 0, brandPh = 0;
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (vis.top) tickHero(t);
+  if (vis.heat) tickHeat(t);
+  if (vis.card) tickSpec(t);
+  if (vis.detent && t - lastN > 50 && dNoise.style.opacity > .06) noise(dNoise);
+  if (vis.buffer && bOn && t - lastN > 50) { bNoise.style.opacity = modes.buffer === 'after' ? .08 : .45; noise(bNoise); }
+  if (t - lastN > 50) lastN = t;
+}
+requestAnimationFrame(loop);
+}
+</script>
+
+  <script>
+    // Hide nav on scroll down, reveal on scroll up
+    const nav = document.querySelector('body > nav:not(.jump)');
+    let lastScrollY = window.scrollY;
+
+    window.addEventListener('scroll', () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY > lastScrollY && currentScrollY > 80) {
+        nav.classList.add('nav--hidden');
+      } else {
+        nav.classList.remove('nav--hidden');
+      }
+      lastScrollY = currentScrollY;
+    }, { passive: true });
+
+    // Jump menu: mark the section on screen
+    (function () {
+      const links = [...document.querySelectorAll('.jump a')];
+      const byId = Object.fromEntries(links.map((a) => [a.hash.slice(1), a]));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          const a = byId[e.target.id];
+          a.setAttribute('aria-current', 'true');
+          const ul = a.closest('ul'), r = a.getBoundingClientRect(), u = ul.getBoundingClientRect();
+          if (r.left < u.left || r.right > u.right) ul.scrollBy({ left: r.left - u.left - 16 });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      Object.keys(byId).forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    })();
+
+    // Live Prague date & time
+    const footerDatetime = document.getElementById('footer-datetime');
+    const pragueFormatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Europe/Prague',
+      weekday: 'short',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'shortOffset'
+    });
+
+    function updatePragueTime() {
+      const parts = pragueFormatter.formatToParts(new Date());
+      const get = (type) => (parts.find((p) => p.type === type) || {}).value || '';
+      const offset = get('timeZoneName');
+      const abbr = offset.indexOf('+2') !== -1 ? 'CEST' : 'CET';
+      footerDatetime.textContent =
+        get('weekday') + ', ' + get('month') + ' ' + get('day') + ', ' + get('year') +
+        ' ' + get('hour') + ':' + get('minute') + ' ' + abbr;
+    }
+
+    updatePragueTime();
+    setInterval(updatePragueTime, 30000);
+  </script>
+
+</body>
+</html>
