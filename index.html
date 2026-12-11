@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
+    document.documentElement.classList.add('js');
     (function () {
       try {
         var stored = localStorage.getItem('theme');
@@ -304,13 +305,28 @@
       left: 20px;
       top: 0;
       width: 108px;
-      height: auto;
-      display: block;
+      aspect-ratio: 600 / 649;
       clip-path: inset(0 0 1.5% 0 round 0 0 16px 16px);
-      opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
     }
+
+    .hero__photo img,
+    .hero__dither {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero__photo img { z-index: 1; }
+
+    .hero__dither {
+      image-rendering: pixelated;
+      opacity: 0;
+    }
+
+    /* with JS on, the photo starts hidden and dithers in from the top */
+    .js .hero__photo img { opacity: 0; }
 
     .hero__signature {
       position: absolute;
@@ -321,13 +337,8 @@
       overflow: visible;
     }
 
-    .hero.is-in .hero__photo {
-      opacity: 1;
-      transform: none;
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      .hero__photo { transition: none; opacity: 1; transform: none; }
+      .js .hero__photo img { opacity: 1; }
     }
 
     .hero__role {
@@ -1137,7 +1148,10 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero__portrait">
-        <img class="hero__photo" src="images/me-portrait.webp" width="600" height="649" alt="Portrait of Mike Morales">
+        <div class="hero__photo">
+          <img src="images/me-portrait.webp" width="600" height="649" alt="Portrait of Mike Morales">
+          <canvas class="hero__dither" aria-hidden="true"></canvas>
+        </div>
         <svg class="hero__signature" viewBox="0 0 568 112" role="img" aria-label="Mike Morales">
           <defs>
             <mask id="signature-pen" maskUnits="userSpaceOnUse" x="-20" y="-20" width="608" height="152">
@@ -1694,21 +1708,36 @@
   </script>
 
   <script>
-    /* Hero: photo fades up, then the signature is written along the pen path */
+    /* Hero: photo dithers in from the top and fades into the real picture,
+       then the signature is written along the pen path */
     (function () {
       var hero = document.querySelector('.hero');
       if (!hero) return;
       var ink = hero.querySelector('.hero__signature-ink');
+      var photo = hero.querySelector('.hero__photo img');
+      var cvs = hero.querySelector('.hero__dither');
       var strokes = Array.prototype.slice.call(hero.querySelectorAll('#signature-pen path'));
+
       var TOTAL = 2173.5;      // pen length of the whole signature
       var DURATION = 2200;     // ms to write the name
-      var PHOTO_LEAD = 350;    // ms the photo gets before the pen starts
+      var REVEAL = 1200;       // ms for the dither to sweep down the photo
+      var SETTLE = 1000;       // ms for the photo to fade in over the dots
+      var SETTLE_AT = 0.7;     // photo starts fading in at 70% of the sweep
+      var PEN_AT = 0.75;       // pen starts at 75% of the sweep
+      var BAND = 0.35;         // height of the soft dithered edge, as a share of the photo
+      var INK = [27, 25, 24], PAPER = [221, 219, 214];
+      var BAYER = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,
+                   3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21]
+                   .map(function (v) { return (v + 0.5) / 64; });
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
       // pen speeds up mid-word and eases at the start and end
       function warp(t) { var e = t * t * (3 - 2 * t); return 0.55 * t + 0.45 * e; }
+      function showPhoto() { photo.style.opacity = 1; }
 
-      function finish() { ink.removeAttribute('mask'); hero.classList.add('is-in'); }
-      if (reduce || !strokes.length || !strokes[0].animate) { finish(); return; }
+      if (reduce || !strokes.length || !strokes[0].animate) {
+        ink.removeAttribute('mask'); showPhoto(); return;
+      }
 
       strokes.forEach(function (p) {
         var L = p.getTotalLength();
@@ -1717,8 +1746,7 @@
         p._len = L;
       });
 
-      function play() {
-        hero.classList.add('is-in');
+      function writeName(lead) {
         var last = 0;
         strokes.forEach(function (p) {
           var t0 = +p.dataset.t0, dur = +p.dataset.dur;
@@ -1727,15 +1755,80 @@
           last = Math.max(last, end);
           p.animate(
             [{ strokeDashoffset: p._len }, { strokeDashoffset: 0 }],
-            { duration: Math.max(end - start, 16), delay: PHOTO_LEAD + start, fill: 'forwards', easing: 'linear' }
+            { duration: Math.max(end - start, 16), delay: lead + start, fill: 'forwards', easing: 'linear' }
           );
         });
         // once the pen is done, drop the mask so every edge pixel is crisp
-        setTimeout(function () { ink.removeAttribute('mask'); }, PHOTO_LEAD + last + 40);
+        setTimeout(function () { ink.removeAttribute('mask'); }, lead + last + 40);
       }
 
-      // wait for both images so the pen never writes over a blank space
-      var photo = hero.querySelector('.hero__photo');
+      // 1-bit Atkinson dither of the photo, one dot per CSS pixel
+      function buildDither() {
+        var w = Math.round(photo.getBoundingClientRect().width) || 108;
+        var h = Math.round(w * photo.naturalHeight / photo.naturalWidth);
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+        g.drawImage(photo, 0, 0, w, h);
+        var d = g.getImageData(0, 0, w, h).data;   // throws on file:// in some browsers
+        var lum = new Float32Array(w * h), alpha = new Uint8Array(w * h), bit = new Uint8Array(w * h);
+        for (var i = 0; i < w * h; i++) {
+          var l = (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]) / 255;
+          l = Math.min(1, Math.max(0, (l - 0.06) / 0.86));
+          lum[i] = Math.pow(l, 0.9); alpha[i] = d[i * 4 + 3];
+        }
+        var spread = [[1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]];
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+          var k = y * w + x, nv = lum[k] < 0.5 ? 0 : 1, err = (lum[k] - nv) / 8;
+          bit[k] = nv;
+          for (var s = 0; s < spread.length; s++) {
+            var xx = x + spread[s][0], yy = y + spread[s][1];
+            if (xx >= 0 && xx < w && yy < h) lum[yy * w + xx] += err;
+          }
+        }
+        return { w: w, h: h, bit: bit, alpha: alpha };
+      }
+
+      function play() {
+        var dz;
+        try { dz = buildDither(); } catch (e) { dz = null; }
+        if (!dz) {                               // no dither available: simple fade
+          photo.style.transition = 'opacity ' + SETTLE + 'ms ease';
+          showPhoto(); writeName(350); return;
+        }
+        cvs.width = dz.w; cvs.height = dz.h; cvs.style.opacity = 1;
+        var ctx = cvs.getContext('2d');
+        function draw(show) {
+          var out = ctx.createImageData(dz.w, dz.h), o = out.data;
+          for (var y = 0; y < dz.h; y++) {
+            var local = Math.min(1, Math.max(0, (show * (1 + BAND) - y / dz.h) / BAND));
+            for (var x = 0; x < dz.w; x++) {
+              var i = y * dz.w + x;
+              if (dz.alpha[i] < 128 || BAYER[(y & 7) * 8 + (x & 7)] >= local) continue;
+              var c = dz.bit[i] ? PAPER : INK;
+              o[i * 4] = c[0]; o[i * 4 + 1] = c[1]; o[i * 4 + 2] = c[2]; o[i * 4 + 3] = 255;
+            }
+          }
+          ctx.putImageData(out, 0, 0);
+        }
+        var t0 = performance.now();
+        (function frame(now) {
+          var t = Math.min((now - t0) / REVEAL, 1);
+          draw(1 - Math.pow(1 - t, 3));          // starts fast, slows toward the bottom
+          if (t < 1) requestAnimationFrame(frame);
+        })(t0);
+        // the photo fades in slowly over the dots while the sweep is finishing
+        setTimeout(function () {
+          photo.style.transition = 'opacity ' + SETTLE + 'ms cubic-bezier(.45, 0, .25, 1)';
+          showPhoto();
+        }, REVEAL * SETTLE_AT);
+        // then the dot layer is hidden so its blocky edge never peeks out
+        setTimeout(function () {
+          cvs.style.transition = 'opacity 200ms ease'; cvs.style.opacity = 0;
+        }, REVEAL * SETTLE_AT + SETTLE);
+        writeName(REVEAL * PEN_AT);
+      }
+
+      // wait for both images so nothing animates over a blank space
       var sig = new Image();
       sig.src = ink.getAttribute('href');
       Promise.all([
